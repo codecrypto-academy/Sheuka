@@ -15,6 +15,33 @@ export const CONTRACT_CONFIG = {
       stateMutability: "view",
       type: "function"
     },
+    // getToken(uint256) returns token fields
+    {
+      inputs: [{ internalType: "uint256", name: "tokenId", type: "uint256" }],
+      name: "getToken",
+      outputs: [
+        { internalType: "uint256", name: "id", type: "uint256" },
+        { internalType: "address", name: "creator", type: "address" },
+        { internalType: "string", name: "name", type: "string" },
+        { internalType: "uint256", name: "totalSupply", type: "uint256" },
+        { internalType: "string", name: "features", type: "string" },
+        { internalType: "uint256", name: "parentId", type: "uint256" },
+        { internalType: "uint256", name: "dateCreated", type: "uint256" }
+      ],
+      stateMutability: "view",
+      type: "function"
+    },
+    // getTokenBalance(uint256,address) returns (uint256)
+    {
+      inputs: [
+        { internalType: "uint256", name: "tokenId", type: "uint256" },
+        { internalType: "address", name: "userAddress", type: "address" }
+      ],
+      name: "getTokenBalance",
+      outputs: [{ internalType: "uint256", name: "", type: "uint256" }],
+      stateMutability: "view",
+      type: "function"
+    },
     // transfer(address,uint256,uint256)
     {
       inputs: [

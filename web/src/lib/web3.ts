@@ -90,4 +90,15 @@ export class Web3Service {
     const c = this.getContract();
     return await c.getTransfer(BigInt(transferId));
   }
+
+  async getToken(tokenId: number) {
+    const c = this.getContract();
+    return await c.getToken(BigInt(tokenId));
+  }
+
+  async getTokenBalance(tokenId: number, userAddress: string): Promise<bigint> {
+    const c = this.getContract();
+    const bal: bigint = await c.getTokenBalance(BigInt(tokenId), userAddress);
+    return bal;
+  }
 }

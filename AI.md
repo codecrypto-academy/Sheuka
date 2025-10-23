@@ -421,3 +421,19 @@
 - Resultados de checks:
   - lint/build: OK
 
+## H5-S6 Ver detalle del token y árbol de parentesco
+
+- Fecha/hora (Europe/Madrid): 23/10/2025, 19:19:14
+
+- Resumen de acciones:
+  - Añadidas funciones `getToken` y `getTokenBalance` en ABI/servicio
+  - Creada página `/tokens/[id]` mostrando metadatos, balance del usuario y árbol de parentesco recursivo
+  - Ajuste BigInt literal para compatibilidad TS (uso de `BigInt(0)`)
+  - Build/lint verificados
+
+- Comandos ejecutados:
+  - cd web && npm run lint && npm run build
+
+- Resultados de checks:
+  - lint/build: OK
+
