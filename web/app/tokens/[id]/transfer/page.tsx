@@ -5,6 +5,9 @@ import { useState } from "react";
 import { useWallet } from "@/src/hooks/useWallet";
 import { Web3Service } from "@/src/lib/web3";
 import { Button } from "@/src/components/ui/button";
+import { useToast } from "@/src/components/ui/toast";
+import { Spinner } from "@/src/components/ui/spinner";
+import { extractErrorMessage } from "@/src/lib/errors";
 
 export default function TransferPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -13,16 +16,23 @@ export default function TransferPage({ params }: { params: Promise<{ id: string 
   const [to, setTo] = useState("");
   const [amount, setAmount] = useState<number>(0);
   const [msg, setMsg] = useState("");
+  const [loading, setLoading] = useState(false);
+  const { show } = useToast();
 
   const submit = async () => {
     try {
+      setLoading(true);
       setMsg("Submitting...");
       const svc = new Web3Service(provider);
       await svc.transfer(to, tokenId, amount);
       setMsg("Transfer requested.");
+      show("Transfer requested", "success");
     } catch (e) {
-      const m = e instanceof Error ? e.message : "Failed";
+      const m = extractErrorMessage(e);
       setMsg(m);
+      show(m, "error");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -41,7 +51,7 @@ export default function TransferPage({ params }: { params: Promise<{ id: string 
             <label className="w-32 text-sm">Amount</label>
             <input type="number" value={amount} onChange={(e) => setAmount(Number(e.target.value))} className="flex-1 rounded-md border px-3 py-1.5 text-sm" />
           </div>
-          <Button onClick={submit}>Send</Button>
+          <Button onClick={submit}>{loading ? <span className="inline-flex items-center gap-2"><Spinner /> Send</span> : "Send"}</Button>
           {msg && <p className="text-xs text-gray-600">{msg}</p>}
         </div>
       )}

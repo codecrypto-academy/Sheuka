@@ -469,3 +469,19 @@
 - Resultados de checks:
   - lint/build: OK
 
+## H5-S10 Manejo de errores, loaders y notificaciones
+
+- Fecha/hora (Europe/Madrid): 23/10/2025, 19:47:16
+
+- Resumen de acciones:
+  - Añadido `ToastProvider` y hook `useToast` + `Spinner`
+  - Helper `extractErrorMessage` para errores de ethers/web3
+  - Integrado en Home, Admin/Users, Tokens/Create y Transfers
+  - Build/lint verificados
+
+- Comandos ejecutados:
+  - cd web && npm run lint && npm run build
+
+- Resultados de checks:
+  - lint/build: OK
+

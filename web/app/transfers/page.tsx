@@ -6,6 +6,9 @@ import { Web3Service } from "@/src/lib/web3";
 import { Button } from "@/src/components/ui/button";
 import { Badge } from "@/src/components/ui/badge";
 import { transferStatusLabel, transferStatusVariant } from "@/src/lib/status";
+import { useToast } from "@/src/components/ui/toast";
+import { Spinner } from "@/src/components/ui/spinner";
+import { extractErrorMessage } from "@/src/lib/errors";
 
 export default function Page() {
   const { isConnected, account, provider } = useWallet();
@@ -21,6 +24,8 @@ export default function Page() {
   };
   const [details, setDetails] = useState<Record<string, TransferDetails>>({});
   const [msg, setMsg] = useState("");
+  const [loadingId, setLoadingId] = useState<string | null>(null);
+  const { show } = useToast();
 
   const load = useCallback(async () => {
     if (!isConnected || !account) return;
@@ -52,21 +57,25 @@ export default function Page() {
   }, [isConnected, account, provider]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     void load();
   }, [load]);
 
   const act = async (id: bigint, type: "accept" | "reject") => {
     try {
+      setLoadingId(id.toString());
       setMsg("Submitting...");
       const svc = new Web3Service(provider);
       if (type === "accept") await svc.acceptTransfer(Number(id));
       else await svc.rejectTransfer(Number(id));
       setMsg("Done.");
+      show(type === "accept" ? "Transfer accepted" : "Transfer rejected", "success");
       await load();
     } catch (e) {
-      const m = e instanceof Error ? e.message : "Failed";
+      const m = extractErrorMessage(e);
       setMsg(m);
+      show(m, "error");
+    } finally {
+      setLoadingId(null);
     }
   };
 
@@ -92,8 +101,8 @@ export default function Page() {
                         <span className="text-xs text-gray-600">from: {d?.from} → to: {d?.to} | token: {String(d?.tokenId ?? "?")} | amount: {String(d?.amount ?? "?")} | date: {d ? new Date(Number(d.dateCreated) * 1000).toLocaleString() : "?"}</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <Button onClick={() => act(id, "accept")}>Accept</Button>
-                        <Button onClick={() => act(id, "reject")}>Reject</Button>
+                        <Button onClick={() => act(id, "accept")}>{loadingId === id.toString() ? <span className="inline-flex items-center gap-2"><Spinner /> Accept</span> : "Accept"}</Button>
+                        <Button onClick={() => act(id, "reject")}>{loadingId === id.toString() ? <span className="inline-flex items-center gap-2"><Spinner /> Reject</span> : "Reject"}</Button>
                       </div>
                     </div>
                   );

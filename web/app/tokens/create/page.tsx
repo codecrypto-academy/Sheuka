@@ -5,6 +5,9 @@ import { useWallet } from "@/src/hooks/useWallet";
 import { Web3Service } from "@/src/lib/web3";
 import { CONTRACT_CONFIG } from "@/src/contracts/config";
 import { Button } from "@/src/components/ui/button";
+import { useToast } from "@/src/components/ui/toast";
+import { Spinner } from "@/src/components/ui/spinner";
+import { extractErrorMessage } from "@/src/lib/errors";
 
 export default function CreateTokenPage() {
   const { isConnected, provider } = useWallet();
@@ -13,16 +16,23 @@ export default function CreateTokenPage() {
   const [features, setFeatures] = useState("{}");
   const [parentId, setParentId] = useState<number>(0);
   const [msg, setMsg] = useState("");
+  const [loading, setLoading] = useState(false);
+  const { show } = useToast();
 
   const create = async () => {
     try {
+      setLoading(true);
       setMsg("Submitting...");
       const svc = new Web3Service(provider);
       await svc.createToken(name, supply, features, parentId);
       setMsg("Token created.");
+      show("Token created", "success");
     } catch (e) {
-      const m = e instanceof Error ? e.message : "Failed";
+      const m = extractErrorMessage(e);
       setMsg(m);
+      show(m, "error");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -51,7 +61,7 @@ export default function CreateTokenPage() {
             <label className="w-32 text-sm">Parent ID</label>
             <input type="number" value={parentId} onChange={(e) => setParentId(Number(e.target.value))} className="flex-1 rounded-md border px-3 py-1.5 text-sm" />
           </div>
-          <Button onClick={create}>Create</Button>
+          <Button onClick={create}>{loading ? <span className="inline-flex items-center gap-2"><Spinner /> Create</span> : "Create"}</Button>
           {msg && <p className="text-xs text-gray-600">{msg}</p>}
         </div>
       )}

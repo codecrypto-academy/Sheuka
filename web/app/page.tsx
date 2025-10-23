@@ -8,9 +8,13 @@ import { Button } from "@/src/components/ui/button";
 import { Select } from "@/src/components/ui/select";
 import { Badge } from "@/src/components/ui/badge";
 import { userStatusLabel, userStatusVariant } from "@/src/lib/status";
+import { useToast } from "@/src/components/ui/toast";
+import { Spinner } from "@/src/components/ui/spinner";
+import { extractErrorMessage } from "@/src/lib/errors";
 
 export default function Home() {
   const { isConnected, account, connect, disconnect, provider } = useWallet();
+  const { show } = useToast();
   const [role, setRole] = useState<string>("Producer");
   const [message, setMessage] = useState<string>("");
   return (
@@ -25,7 +29,19 @@ export default function Home() {
             <button onClick={disconnect} className="rounded-md border px-3 py-1 text-sm">Disconnect</button>
           </div>
         ) : (
-          <button onClick={() => void connect()} className="mt-2 rounded-md border px-3 py-1 text-sm">Connect MetaMask</button>
+            <button
+              onClick={async () => {
+                try {
+                  await connect();
+                  show("Wallet connected", "success");
+                } catch (e) {
+                  show(extractErrorMessage(e), "error");
+                }
+              }}
+              className="mt-2 inline-flex items-center gap-2 rounded-md border px-3 py-1 text-sm"
+            >
+              <Spinner /> Connect MetaMask
+            </button>
         )}
       </div>
       <div className="rounded-lg border p-4">
@@ -57,9 +73,11 @@ export default function Home() {
                         const svc = new Web3Service(provider);
                         await svc.requestUserRole(role);
                         setMessage("Role request sent. Awaiting admin approval.");
+                        show("Role request sent", "success");
                       } catch (err) {
-                        const msg = err instanceof Error ? err.message : "Failed to send role request";
+                        const msg = extractErrorMessage(err);
                         setMessage(msg);
+                        show(msg, "error");
                       }
                     }}
                   >
