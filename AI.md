@@ -73,3 +73,17 @@
   - forge build: OK
   - Next.js dev: OK (servido en localhost:3000)
 
+## H2-S1 Definir enums UserStatus y TransferStatus
+
+- Fecha/hora (Europe/Madrid): 23/10/2025, 11:19:34
+
+- Resumen de acciones:
+  - Añadidos enumerados `UserStatus` y `TransferStatus` en `sc/src/SupplyChain.sol`
+  - Formateado el código y verificado build con Foundry
+
+- Comandos ejecutados:
+  - wsl -e bash -lc "cd /mnt/e/CodeCrypto/source/98_pfm_traza_2025/sc && forge fmt && forge build"
+
+- Resultados de checks:
+  - forge build: OK
+
