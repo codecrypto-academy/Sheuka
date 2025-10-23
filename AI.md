@@ -286,3 +286,17 @@
 - Resultados de checks:
   - lint/build: OK
 
+## H4-S4 Generar páginas base: /, /dashboard, /tokens, /transfers, /admin y /profile
+
+- Fecha/hora (Europe/Madrid): 23/10/2025, 17:51:25
+
+- Resumen de acciones:
+  - Creadas páginas base en `web/app`: `/dashboard`, `/tokens`, `/transfers`, `/admin`, `/profile` (con placeholders)
+  - Verificado build/lint y rutas prerenderizadas
+
+- Comandos ejecutados:
+  - cd web && npm run lint && npm run build
+
+- Resultados de checks:
+  - lint/build: OK
+
