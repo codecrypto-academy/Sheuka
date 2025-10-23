@@ -271,3 +271,18 @@
 - Resultados de checks:
   - lint/build: OK
 
+## H4-S3 Diseñar layout general y header de navegación
+
+- Fecha/hora (Europe/Madrid): 23/10/2025, 17:51:25
+
+- Resumen de acciones:
+  - Creado `web/src/components/Header.tsx` (client) con enlaces y conexión MetaMask
+  - Incluido en `web/app/layout.tsx` bajo `<Web3Provider>`
+  - Verificado build/lint del frontend
+
+- Comandos ejecutados:
+  - cd web && npm run lint && npm run build
+
+- Resultados de checks:
+  - lint/build: OK
+
