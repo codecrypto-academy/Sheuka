@@ -1,0 +1,42 @@
+import { ethers } from "ethers";
+import { CONTRACT_CONFIG } from "@/src/contracts/config";
+
+export type UserInfo = {
+  id: bigint;
+  userAddress: string;
+  role: string;
+  status: number;
+};
+
+export class Web3Service {
+  private provider: ethers.BrowserProvider | null;
+  constructor(provider: ethers.BrowserProvider | null) {
+    this.provider = provider;
+  }
+
+  private getContract() {
+    if (!this.provider) throw new Error("No provider");
+    if (!CONTRACT_CONFIG.address || CONTRACT_CONFIG.address === "0x0000000000000000000000000000000000000000")
+      throw new Error("Contract address not configured");
+    return new ethers.Contract(CONTRACT_CONFIG.address, CONTRACT_CONFIG.abi, this.provider);
+  }
+
+  async getUserInfo(address: string): Promise<UserInfo> {
+    const c = this.getContract();
+    const res = await c.getUserInfo(address);
+    return {
+      id: res.id as bigint,
+      userAddress: res.userAddress as string,
+      role: res.role as string,
+      status: Number(res.status)
+    };
+  }
+
+  async requestUserRole(role: string): Promise<void> {
+    if (!this.provider) throw new Error("No provider");
+    const signer = await this.provider.getSigner();
+    const c = new ethers.Contract(CONTRACT_CONFIG.address, CONTRACT_CONFIG.abi, signer);
+    const tx = await c.requestUserRole(role);
+    await tx.wait?.();
+  }
+}

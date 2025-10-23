@@ -316,3 +316,32 @@
 - Resultados de checks:
   - lint/build: OK
 
+## H4-S6 Validar compilación y linting del frontend
+
+- Fecha/hora (Europe/Madrid): 23/10/2025, 18:09:34
+
+- Resumen de acciones:
+  - Ejecutados `npm run build` y `npm run lint` en `web/`
+  - Verificadas rutas prerenderizadas sin errores
+
+- Comandos ejecutados:
+  - cd web && npm run lint && npm run build
+
+- Resultados de checks:
+  - lint/build: OK
+
+## H5-S1 Mostrar estado de conexión y registro en la página principal
+
+- Fecha/hora (Europe/Madrid): 23/10/2025, 18:19:56
+
+- Resumen de acciones:
+  - Actualizada `/` para mostrar estado de conexión (connect/disconnect) y placeholder de registro
+  - Añadida config mínima de contrato y servicio Web3 guardado para evitar errores sin address
+  - Verificados build y lint
+
+- Comandos ejecutados:
+  - cd web && npm run lint && npm run build
+
+- Resultados de checks:
+  - lint/build: OK
+
