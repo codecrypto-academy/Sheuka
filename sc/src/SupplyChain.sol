@@ -122,6 +122,7 @@ contract SupplyChain {
 
     function transfer(address to, uint256 tokenId, uint256 amount) public {
         require(to != address(0), "Invalid to");
+        require(to != msg.sender, "Same address");
         require(amount > 0, "Zero amount");
         uint256 uid = addressToUserId[msg.sender];
         require(uid != 0 && users[uid].status == UserStatus.Approved, "Not approved");

@@ -60,6 +60,27 @@ contract SupplyChainTest {
         _assertEq(tr.amount, 3, "tr amount");
     }
 
+    function testRejectNonExistentTransfer() public {
+        vm.expectRevert(bytes("Transfer not found"));
+        sc.rejectTransfer(999);
+    }
+
+    function testTransferZeroAmountReverts() public {
+        sc.requestUserRole("Producer");
+        sc.changeStatusUser(address(this), SupplyChain.UserStatus.Approved);
+        sc.createToken("Z", 1, "{}", 0);
+        vm.expectRevert(bytes("Zero amount"));
+        sc.transfer(address(0x1234), 1, 0);
+    }
+
+    function testTransferToSameAddressReverts() public {
+        sc.requestUserRole("Producer");
+        sc.changeStatusUser(address(this), SupplyChain.UserStatus.Approved);
+        sc.createToken("Q", 1, "{}", 0);
+        vm.expectRevert(bytes("Same address"));
+        sc.transfer(address(this), 1, 1);
+    }
+
     function testUnapprovedUserCannotCreateToken() public {
         vm.expectRevert(bytes("Not approved"));
         sc.createToken("Raw", 10, "{\"q\":1}", 0);
