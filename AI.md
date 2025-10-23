@@ -117,3 +117,17 @@
 - Resultados de checks:
   - forge build: OK
 
+## H2-S4 Emitir eventos para usuario, token y transferencia
+
+- Fecha/hora (Europe/Madrid): 23/10/2025, 11:42:17
+
+- Resumen de acciones:
+  - Verificadas declaraciones de eventos: `UserRoleRequested`, `UserStatusChanged`, `TokenCreated`, `TransferRequested`, `TransferAccepted`, `TransferRejected`
+  - Formateado y build del contrato
+
+- Comandos ejecutados:
+  - wsl -e bash -lc "cd /mnt/e/CodeCrypto/source/98_pfm_traza_2025/sc && forge fmt && forge build"
+
+- Resultados de checks:
+  - forge build: OK
+
