@@ -375,3 +375,18 @@
 - Resultados de checks:
   - lint/build: OK
 
+## H5-S4 Crear UI para creación de tokens
+
+- Fecha/hora (Europe/Madrid): 23/10/2025, 18:47:25
+
+- Resumen de acciones:
+  - Página `/tokens/create` con formulario (name, totalSupply, features JSON, parentId)
+  - Servicio Web3 extendido y ABI con `createToken`
+  - Build/lint verificados
+
+- Comandos ejecutados:
+  - cd web && npm run lint && npm run build
+
+- Resultados de checks:
+  - lint/build: OK
+

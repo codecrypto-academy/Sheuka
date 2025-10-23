@@ -15,6 +15,19 @@ export const CONTRACT_CONFIG = {
       stateMutability: "view",
       type: "function"
     },
+    // createToken(string,uint256,string,uint256)
+    {
+      inputs: [
+        { internalType: "string", name: "name", type: "string" },
+        { internalType: "uint256", name: "totalSupply", type: "uint256" },
+        { internalType: "string", name: "features", type: "string" },
+        { internalType: "uint256", name: "parentId", type: "uint256" }
+      ],
+      name: "createToken",
+      outputs: [],
+      stateMutability: "nonpayable",
+      type: "function"
+    },
     // requestUserRole(string)
     {
       inputs: [{ internalType: "string", name: "role", type: "string" }],

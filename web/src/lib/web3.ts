@@ -47,4 +47,12 @@ export class Web3Service {
     const tx = await c.changeStatusUser(userAddress, status);
     await tx.wait?.();
   }
+
+  async createToken(name: string, totalSupply: number, features: string, parentId: number): Promise<void> {
+    if (!this.provider) throw new Error("No provider");
+    const signer = await this.provider.getSigner();
+    const c = new ethers.Contract(CONTRACT_CONFIG.address, CONTRACT_CONFIG.abi, signer);
+    const tx = await c.createToken(name, BigInt(totalSupply), features, BigInt(parentId));
+    await tx.wait?.();
+  }
 }
