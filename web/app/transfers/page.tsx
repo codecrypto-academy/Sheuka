@@ -8,6 +8,16 @@ import { Button } from "@/src/components/ui/button";
 export default function Page() {
   const { isConnected, account, provider } = useWallet();
   const [ids, setIds] = useState<bigint[]>([]);
+  type TransferDetails = {
+    id: bigint;
+    from: string;
+    to: string;
+    tokenId: bigint;
+    dateCreated: bigint;
+    amount: bigint;
+    status: number;
+  };
+  const [details, setDetails] = useState<Record<string, TransferDetails>>({});
   const [msg, setMsg] = useState("");
 
   useEffect(() => {
@@ -17,6 +27,24 @@ export default function Page() {
         const svc = new Web3Service(provider);
         const res = await svc.getUserTransfers(account);
         setIds(res);
+        const next: Record<string, TransferDetails> = {};
+        for (const id of res) {
+          try {
+            const raw = await svc.getTransfer(Number(id));
+            next[id.toString()] = {
+              id: raw.id as bigint,
+              from: raw.from as string,
+              to: raw.to as string,
+              tokenId: raw.tokenId as bigint,
+              dateCreated: raw.dateCreated as bigint,
+              amount: raw.amount as bigint,
+              status: Number(raw.status)
+            };
+          } catch {
+            // ignore individual failures
+          }
+        }
+        setDetails(next);
       } catch {
         // ignore fetch errors
       }
@@ -47,15 +75,24 @@ export default function Page() {
           {ids.length === 0 ? (
             <p className="text-sm text-gray-500">No transfers found.</p>
           ) : (
-            ids.map((id) => (
-              <div key={id.toString()} className="flex items-center justify-between rounded-md border p-3">
-                <span className="text-sm">Transfer #{id.toString()}</span>
-                <div className="flex items-center gap-2">
-                  <Button onClick={() => act(id, "accept")}>Accept</Button>
-                  <Button onClick={() => act(id, "reject")}>Reject</Button>
+            ids.map((id) => {
+              const d = details[id.toString()];
+              const statusLabel = typeof d?.status === "number" ? ["Pending","Accepted","Rejected"][d.status] || String(d.status) : "?";
+              const canAct = d?.status === 0; // Pending
+              return (
+                <div key={id.toString()} className="flex items-center justify-between rounded-md border p-3">
+                  <div className="flex flex-col">
+                    <span className="text-sm">Transfer #{id.toString()}</span>
+                    <span className="text-xs text-gray-600">from: {d?.from} → to: {d?.to} | token: {String(d?.tokenId ?? "?")} | amount: {String(d?.amount ?? "?")}</span>
+                    <span className="text-xs">status: {statusLabel}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {canAct && <Button onClick={() => act(id, "accept")}>Accept</Button>}
+                    {canAct && <Button onClick={() => act(id, "reject")}>Reject</Button>}
+                  </div>
                 </div>
-              </div>
-            ))
+              );
+            })
           )}
           {msg && <p className="text-xs text-gray-600">{msg}</p>}
         </div>

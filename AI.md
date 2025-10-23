@@ -406,3 +406,18 @@
 - Resultados de checks:
   - lint/build: OK
 
+## H5-S6 Mostrar detalles y estado de transferencias
+
+- Fecha/hora (Europe/Madrid): 23/10/2025, 19:04:12
+
+- Resumen de acciones:
+  - Mejorada `/transfers` para mostrar `from`, `to`, `tokenId`, `amount`, `status`
+  - Acciones condicionales solo cuando `status=Pending`
+  - Build/lint verificados
+
+- Comandos ejecutados:
+  - cd web && npm run lint && npm run build
+
+- Resultados de checks:
+  - lint/build: OK
+
