@@ -18,3 +18,19 @@
   - MetaMask: pendiente (instalación/extensión en navegador)
 
 
+## H1-S2 Crear estructura de directorios sc/ y web/
+
+- Fecha/hora (Europe/Madrid): 23/10/2025, 11:10:39
+
+- Resumen de acciones:
+  - Creada la estructura base de carpetas: `sc/`, `sc/src`, `sc/script`, `sc/test` y `web/`
+  - Añadidos archivos `.gitkeep` para versionar directorios vacíos
+
+- Comandos ejecutados:
+  - git checkout master && git pull --rebase origin master
+  - pwsh: creación de directorios y `.gitkeep`
+
+- Resultados de checks:
+  - Estructura: OK (directorios y `.gitkeep` presentes)
+  - Builds: N/A (sin código aún en esta sub-issue)
+
