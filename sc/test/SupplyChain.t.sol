@@ -45,6 +45,21 @@ contract SupplyChainTest {
         sc.transfer(address(0xBEEF), 1, 10);
     }
 
+    function testGetUserTokensAndTransfers() public {
+        sc.requestUserRole("Producer");
+        sc.changeStatusUser(address(this), SupplyChain.UserStatus.Approved);
+        sc.createToken("X", 10, "{}", 0);
+        sc.createToken("Y", 5, "{}", 0);
+        sc.transfer(recipient, 1, 3);
+        uint256[] memory myTokens = sc.getUserTokens(address(this));
+        require(myTokens.length >= 2, "user tokens length");
+        uint256[] memory myTransfers = sc.getUserTransfers(address(this));
+        require(myTransfers.length >= 1, "user transfers length");
+        SupplyChain.Transfer memory tr = sc.getTransfer(1);
+        _assertEq(tr.tokenId, 1, "tr tokenId");
+        _assertEq(tr.amount, 3, "tr amount");
+    }
+
     function testUnapprovedUserCannotCreateToken() public {
         vm.expectRevert(bytes("Not approved"));
         sc.createToken("Raw", 10, "{\"q\":1}", 0);

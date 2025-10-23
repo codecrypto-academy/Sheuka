@@ -211,3 +211,18 @@
 - Resultados de checks:
   - tests/build: OK
 
+## H3-S5 Añadir funciones de consulta (getUserTokens, getUserTransfers, getTransfer)
+
+- Fecha/hora (Europe/Madrid): 23/10/2025, 11:42:17
+
+- Resumen de acciones:
+  - Implementadas vistas: `getUserTokens`, `getUserTransfers`, `getTransfer` (y `getTokenBalance` ya existente)
+  - Devuelven arrays de ids según creador/tenencia y transferencias asociadas
+  - Añadidos tests básicos para validar los datos devueltos
+
+- Comandos ejecutados:
+  - wsl -e bash -lc "cd /mnt/e/CodeCrypto/source/98_pfm_traza_2025/sc && forge test -vvv"
+
+- Resultados de checks:
+  - tests/build: OK
+

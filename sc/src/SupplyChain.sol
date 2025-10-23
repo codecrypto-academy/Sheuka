@@ -186,6 +186,52 @@ contract SupplyChain {
         return tokens[tokenId].balance[user];
     }
 
+    function getUserTokens(address user) public view returns (uint256[] memory) {
+        uint256 count = 0;
+        uint256 total = nextTokenId - 1;
+        // First pass: count tokens created or with balance
+        for (uint256 i = 1; i <= total; i++) {
+            Token storage t = tokens[i];
+            if (t.creator == user || t.balance[user] > 0) {
+                count++;
+            }
+        }
+        uint256[] memory ids = new uint256[](count);
+        uint256 idx = 0;
+        for (uint256 i = 1; i <= total; i++) {
+            Token storage t = tokens[i];
+            if (t.creator == user || t.balance[user] > 0) {
+                ids[idx++] = i;
+            }
+        }
+        return ids;
+    }
+
+    function getUserTransfers(address user) public view returns (uint256[] memory) {
+        uint256 count = 0;
+        uint256 total = nextTransferId - 1;
+        for (uint256 i = 1; i <= total; i++) {
+            Transfer storage tr = transfers[i];
+            if (tr.from == user || tr.to == user) {
+                count++;
+            }
+        }
+        uint256[] memory ids = new uint256[](count);
+        uint256 idx = 0;
+        for (uint256 i = 1; i <= total; i++) {
+            Transfer storage tr = transfers[i];
+            if (tr.from == user || tr.to == user) {
+                ids[idx++] = i;
+            }
+        }
+        return ids;
+    }
+
+    function getTransfer(uint256 transferId) public view returns (Transfer memory) {
+        require(transferId > 0 && transferId < nextTransferId, "Transfer not found");
+        return transfers[transferId];
+    }
+
     function _isNextRole(string memory fromRole, string memory toRole) internal pure returns (bool) {
         bytes32 f = keccak256(abi.encodePacked(fromRole));
         bytes32 t = keccak256(abi.encodePacked(toRole));
