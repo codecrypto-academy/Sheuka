@@ -131,3 +131,20 @@
 - Resultados de checks:
   - forge build: OK
 
+## H2-S5 Desarrollar pruebas unitarias para eventos de usuario, token y transferencia
+
+- Fecha/hora (Europe/Madrid): 23/10/2025, 11:42:17
+
+- Resumen de acciones:
+  - Añadidas funciones mínimas para emisión de eventos (requestUserRole, createToken, transfer)
+  - Instalado `forge-std` y creada `sc/test/SupplyChain.t.sol` con tests de eventos
+  - Ejecutados build y tests en Foundry
+
+- Comandos ejecutados:
+  - forge install foundry-rs/forge-std --no-commit
+  - forge build && forge test -vvv
+
+- Resultados de checks:
+  - build: OK
+  - tests: OK (eventos emitidos con parámetros esperados)
+

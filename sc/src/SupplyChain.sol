@@ -59,6 +59,35 @@ contract SupplyChain {
     event TransferRejected(uint256 indexed transferId);
     event UserRoleRequested(address indexed user, string role);
     event UserStatusChanged(address indexed user, UserStatus status);
+
+    constructor() {
+        admin = msg.sender;
+    }
+
+    function requestUserRole(string memory role) public {
+        emit UserRoleRequested(msg.sender, role);
+    }
+
+    function createToken(string memory name, uint256 totalSupply, string memory features, uint256 parentId) public {
+        uint256 newId = nextTokenId;
+        nextTokenId = newId + 1;
+        Token storage t = tokens[newId];
+        t.id = newId;
+        t.creator = msg.sender;
+        t.name = name;
+        t.totalSupply = totalSupply;
+        t.features = features;
+        t.parentId = parentId;
+        t.dateCreated = block.timestamp;
+        t.balance[msg.sender] = totalSupply;
+        emit TokenCreated(newId, msg.sender, name, totalSupply);
+    }
+
+    function transfer(address to, uint256 tokenId, uint256 amount) public {
+        uint256 newTransferId = nextTransferId;
+        nextTransferId = newTransferId + 1;
+        emit TransferRequested(newTransferId, msg.sender, to, tokenId, amount);
+    }
 }
 
 
