@@ -34,3 +34,23 @@
   - Estructura: OK (directorios y `.gitkeep` presentes)
   - Builds: N/A (sin código aún en esta sub-issue)
 
+## H1-S3 Añadir archivos de configuración iniciales
+
+- Fecha/hora (Europe/Madrid): 23/10/2025, 11:19:34
+
+- Resumen de acciones:
+  - Añadido `sc/foundry.toml` con configuración básica
+  - Creado `sc/script/Deploy.s.sol` (placeholder)
+  - Generada app Next.js TypeScript en `web/`
+
+- Comandos ejecutados:
+  - git checkout master && git pull --rebase origin master
+  - wsl -e bash -lc "cd /mnt/e/CodeCrypto/source/98_pfm_traza_2025/sc && forge build"
+  - npx create-next-app@latest web --ts --eslint --use-npm --no-tailwind --app --import-alias "@/*" --yes
+  - cd web && npm run build && npm run lint
+
+- Resultados de checks:
+  - forge build: OK (estructura mínima lista)
+  - Next.js build: OK
+  - ESLint: OK
+
