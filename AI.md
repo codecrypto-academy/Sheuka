@@ -241,3 +241,19 @@
 - Resultados de checks:
   - tests/build: OK
 
+## H4-S1 Crear proveedor de contexto Web3Provider para conexión MetaMask
+
+- Fecha/hora (Europe/Madrid): 23/10/2025, 11:42:17
+
+- Resumen de acciones:
+  - Añadido `web/src/contexts/Web3Context.tsx` con conexión, persistencia y eventos
+  - Envolvido `web/app/layout.tsx` con `<Web3Provider>`
+  - Instalado `ethers@6` y verificados build/lint
+
+- Comandos ejecutados:
+  - cd web && npm i ethers@6 && npm run build && npm run lint
+
+- Resultados de checks:
+  - build: OK
+  - lint: OK
+

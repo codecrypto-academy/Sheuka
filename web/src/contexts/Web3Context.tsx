@@ -1,0 +1,97 @@
+"use client";
+
+import React, { createContext, useContext, useEffect, useMemo, useState, useCallback } from "react";
+import { ethers } from "ethers";
+
+type Web3State = {
+  account: string | null;
+  chainId: number | null;
+  provider: ethers.BrowserProvider | null;
+  connect: () => Promise<void>;
+  disconnect: () => void;
+};
+
+type EthereumProvider = {
+  request: (args: { method: string; params?: unknown[] }) => Promise<unknown>;
+  on?: (event: string, handler: (...args: unknown[]) => void) => void;
+  removeListener?: (event: string, handler: (...args: unknown[]) => void) => void;
+};
+
+declare global {
+  interface Window {
+    ethereum?: EthereumProvider;
+  }
+}
+
+const Ctx = createContext<Web3State | undefined>(undefined);
+
+export function Web3Provider({ children }: { children: React.ReactNode }) {
+  const [account, setAccount] = useState<string | null>(null);
+  const [chainId, setChainId] = useState<number | null>(null);
+  const [provider, setProvider] = useState<ethers.BrowserProvider | null>(null);
+
+  const disconnect = useCallback(() => {
+    setProvider(null);
+    setAccount(null);
+    setChainId(null);
+    if (typeof window !== "undefined") {
+      window.localStorage.removeItem("web3.account");
+    }
+  }, []);
+
+  const connect = useCallback(async () => {
+    if (typeof window === "undefined") throw new Error("No window");
+    const eth = window.ethereum;
+    if (!eth) throw new Error("MetaMask not detected");
+    const browserProvider = new ethers.BrowserProvider(eth as unknown as ethers.Eip1193Provider);
+    const accs = (await browserProvider.send("eth_requestAccounts", [])) as string[];
+    const network = await browserProvider.getNetwork();
+    const addr = ethers.getAddress(accs[0]);
+    setProvider(browserProvider);
+    setAccount(addr);
+    setChainId(Number(network.chainId));
+    window.localStorage.setItem("web3.account", addr);
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const saved = window.localStorage.getItem("web3.account");
+    if (saved) {
+      setTimeout(() => {
+        void connect();
+      }, 0);
+    }
+    const eth = window.ethereum;
+    if (eth && eth.on) {
+      const onAccountsChanged = (...args: unknown[]) => {
+        const list = (args && (args[0] as string[])) || [];
+        setAccount(list && list.length ? ethers.getAddress(list[0]) : null);
+        if (!list || list.length === 0) disconnect();
+      };
+      const onChainChanged = (...args: unknown[]) => {
+        const cid = args ? args[0] : undefined;
+        if (typeof cid === "string") setChainId(parseInt(cid, 16));
+        else if (typeof cid === "number") setChainId(cid);
+      };
+      eth.on("accountsChanged", onAccountsChanged);
+      eth.on("chainChanged", onChainChanged);
+      return () => {
+        eth.removeListener?.("accountsChanged", onAccountsChanged);
+        eth.removeListener?.("chainChanged", onChainChanged);
+      };
+    }
+  }, [connect, disconnect]);
+
+  const value: Web3State = useMemo(
+    () => ({ account, chainId, provider, connect, disconnect }),
+    [account, chainId, provider, connect, disconnect]
+  );
+
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}
+
+export function useWeb3() {
+  const ctx = useContext(Ctx);
+  if (!ctx) throw new Error("useWeb3 must be used within Web3Provider");
+  return ctx;
+}
