@@ -22,6 +22,17 @@ export const CONTRACT_CONFIG = {
       outputs: [],
       stateMutability: "nonpayable",
       type: "function"
+    },
+    // changeStatusUser(address,uint8)
+    {
+      inputs: [
+        { internalType: "address", name: "userAddress", type: "address" },
+        { internalType: "uint8", name: "newStatus", type: "uint8" }
+      ],
+      name: "changeStatusUser",
+      outputs: [],
+      stateMutability: "nonpayable",
+      type: "function"
     }
   ]
 };

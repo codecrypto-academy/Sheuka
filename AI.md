@@ -360,3 +360,18 @@
 - Resultados de checks:
   - lint/build: OK
 
+## H5-S3 Crear panel de administración para aprobar o rechazar solicitudes
+
+- Fecha/hora (Europe/Madrid): 23/10/2025, 18:32:43
+
+- Resumen de acciones:
+  - Página `/admin/users` con entrada de address y botones Approve/Reject/Cancel
+  - Servicio Web3 extendido y ABI con `changeStatusUser`
+  - Build/lint verificados
+
+- Comandos ejecutados:
+  - cd web && npm run lint && npm run build
+
+- Resultados de checks:
+  - lint/build: OK
+

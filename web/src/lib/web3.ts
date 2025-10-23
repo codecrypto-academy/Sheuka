@@ -39,4 +39,12 @@ export class Web3Service {
     const tx = await c.requestUserRole(role);
     await tx.wait?.();
   }
+
+  async changeStatusUser(userAddress: string, status: number): Promise<void> {
+    if (!this.provider) throw new Error("No provider");
+    const signer = await this.provider.getSigner();
+    const c = new ethers.Contract(CONTRACT_CONFIG.address, CONTRACT_CONFIG.abi, signer);
+    const tx = await c.changeStatusUser(userAddress, status);
+    await tx.wait?.();
+  }
 }
