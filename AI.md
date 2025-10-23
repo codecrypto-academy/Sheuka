@@ -406,7 +406,7 @@
 - Resultados de checks:
   - lint/build: OK
 
-## H5-S6 Mostrar detalles y estado de transferencias
+## H5-S7 Mostrar detalles y estado de transferencias
 
 - Fecha/hora (Europe/Madrid): 23/10/2025, 19:04:12
 
@@ -429,6 +429,22 @@
   - Añadidas funciones `getToken` y `getTokenBalance` en ABI/servicio
   - Creada página `/tokens/[id]` mostrando metadatos, balance del usuario y árbol de parentesco recursivo
   - Ajuste BigInt literal para compatibilidad TS (uso de `BigInt(0)`)
+  - Build/lint verificados
+
+- Comandos ejecutados:
+  - cd web && npm run lint && npm run build
+
+- Resultados de checks:
+  - lint/build: OK
+
+## H5-S8 Mostrar transferencias pendientes e historial con acciones
+
+- Fecha/hora (Europe/Madrid): 23/10/2025, 19:27:44
+
+- Resumen de acciones:
+  - `/transfers` dividido en secciones: Pending e History
+  - Auto-refresh tras aceptar/rechazar
+  - Fechas legibles y detalle de dirección/token/cantidad
   - Build/lint verificados
 
 - Comandos ejecutados:

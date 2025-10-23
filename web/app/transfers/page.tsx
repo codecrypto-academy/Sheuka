@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useWallet } from "@/src/hooks/useWallet";
 import { Web3Service } from "@/src/lib/web3";
 import { Button } from "@/src/components/ui/button";
@@ -20,37 +20,39 @@ export default function Page() {
   const [details, setDetails] = useState<Record<string, TransferDetails>>({});
   const [msg, setMsg] = useState("");
 
-  useEffect(() => {
-    const run = async () => {
-      if (!isConnected || !account) return;
-      try {
-        const svc = new Web3Service(provider);
-        const res = await svc.getUserTransfers(account);
-        setIds(res);
-        const next: Record<string, TransferDetails> = {};
-        for (const id of res) {
-          try {
-            const raw = await svc.getTransfer(Number(id));
-            next[id.toString()] = {
-              id: raw.id as bigint,
-              from: raw.from as string,
-              to: raw.to as string,
-              tokenId: raw.tokenId as bigint,
-              dateCreated: raw.dateCreated as bigint,
-              amount: raw.amount as bigint,
-              status: Number(raw.status)
-            };
-          } catch {
-            // ignore individual failures
-          }
+  const load = useCallback(async () => {
+    if (!isConnected || !account) return;
+    try {
+      const svc = new Web3Service(provider);
+      const res = await svc.getUserTransfers(account);
+      setIds(res);
+      const next: Record<string, TransferDetails> = {};
+      for (const id of res) {
+        try {
+          const raw = await svc.getTransfer(Number(id));
+          next[id.toString()] = {
+            id: raw.id as bigint,
+            from: raw.from as string,
+            to: raw.to as string,
+            tokenId: raw.tokenId as bigint,
+            dateCreated: raw.dateCreated as bigint,
+            amount: raw.amount as bigint,
+            status: Number(raw.status)
+          };
+        } catch {
+          // ignore individual failures
         }
-        setDetails(next);
-      } catch {
-        // ignore fetch errors
       }
-    };
-    void run();
+      setDetails(next);
+    } catch {
+      // ignore
+    }
   }, [isConnected, account, provider]);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void load();
+  }, [load]);
 
   const act = async (id: bigint, type: "accept" | "reject") => {
     try {
@@ -59,6 +61,7 @@ export default function Page() {
       if (type === "accept") await svc.acceptTransfer(Number(id));
       else await svc.rejectTransfer(Number(id));
       setMsg("Done.");
+      await load();
     } catch (e) {
       const m = e instanceof Error ? e.message : "Failed";
       setMsg(m);
@@ -71,29 +74,53 @@ export default function Page() {
       {!isConnected ? (
         <p className="text-sm">Connect your wallet to view transfers.</p>
       ) : (
-        <div className="space-y-2">
-          {ids.length === 0 ? (
-            <p className="text-sm text-gray-500">No transfers found.</p>
-          ) : (
-            ids.map((id) => {
-              const d = details[id.toString()];
-              const statusLabel = typeof d?.status === "number" ? ["Pending","Accepted","Rejected"][d.status] || String(d.status) : "?";
-              const canAct = d?.status === 0; // Pending
-              return (
-                <div key={id.toString()} className="flex items-center justify-between rounded-md border p-3">
-                  <div className="flex flex-col">
-                    <span className="text-sm">Transfer #{id.toString()}</span>
-                    <span className="text-xs text-gray-600">from: {d?.from} → to: {d?.to} | token: {String(d?.tokenId ?? "?")} | amount: {String(d?.amount ?? "?")}</span>
-                    <span className="text-xs">status: {statusLabel}</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    {canAct && <Button onClick={() => act(id, "accept")}>Accept</Button>}
-                    {canAct && <Button onClick={() => act(id, "reject")}>Reject</Button>}
-                  </div>
-                </div>
-              );
-            })
-          )}
+        <div className="space-y-6">
+          <section>
+            <h2 className="text-lg font-medium mb-2">Pending</h2>
+            <div className="space-y-2">
+              {ids.filter((i) => details[i.toString()]?.status === 0).length === 0 ? (
+                <p className="text-sm text-gray-500">No pending transfers.</p>
+              ) : (
+                ids.filter((i) => details[i.toString()]?.status === 0).map((id) => {
+                  const d = details[id.toString()];
+                  return (
+                    <div key={id.toString()} className="flex items-center justify-between rounded-md border p-3">
+                      <div className="flex flex-col">
+                        <span className="text-sm">Transfer #{id.toString()}</span>
+                        <span className="text-xs text-gray-600">from: {d?.from} → to: {d?.to} | token: {String(d?.tokenId ?? "?")} | amount: {String(d?.amount ?? "?")} | date: {d ? new Date(Number(d.dateCreated) * 1000).toLocaleString() : "?"}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Button onClick={() => act(id, "accept")}>Accept</Button>
+                        <Button onClick={() => act(id, "reject")}>Reject</Button>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </section>
+          <section>
+            <h2 className="text-lg font-medium mb-2">History</h2>
+            <div className="space-y-2">
+              {ids.filter((i) => [1,2].includes(details[i.toString()]?.status ?? -1)).length === 0 ? (
+                <p className="text-sm text-gray-500">No completed or rejected transfers.</p>
+              ) : (
+                ids.filter((i) => [1,2].includes(details[i.toString()]?.status ?? -1)).map((id) => {
+                  const d = details[id.toString()];
+                  const statusLabel = d?.status === 1 ? "Accepted" : d?.status === 2 ? "Rejected" : String(d?.status ?? "?");
+                  return (
+                    <div key={id.toString()} className="flex items-center justify-between rounded-md border p-3">
+                      <div className="flex flex-col">
+                        <span className="text-sm">Transfer #{id.toString()}</span>
+                        <span className="text-xs text-gray-600">from: {d?.from} → to: {d?.to} | token: {String(d?.tokenId ?? "?")} | amount: {String(d?.amount ?? "?")} | date: {d ? new Date(Number(d.dateCreated) * 1000).toLocaleString() : "?"}</span>
+                        <span className="text-xs">status: {statusLabel}</span>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </section>
           {msg && <p className="text-xs text-gray-600">{msg}</p>}
         </div>
       )}
