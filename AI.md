@@ -102,3 +102,18 @@
 - Resultados de checks:
   - forge build: OK
 
+## H2-S3 Configurar mappings e identificadores auto-incrementales
+
+- Fecha/hora (Europe/Madrid): 23/10/2025, 11:42:17
+
+- Resumen de acciones:
+  - Verificados mappings `tokens`, `transfers`, `users`, `addressToUserId`
+  - Verificados contadores `nextTokenId`, `nextTransferId`, `nextUserId`
+  - Formateado y build exitoso
+
+- Comandos ejecutados:
+  - wsl -e bash -lc "cd /mnt/e/CodeCrypto/source/98_pfm_traza_2025/sc && forge fmt && forge build"
+
+- Resultados de checks:
+  - forge build: OK
+
