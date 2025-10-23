@@ -38,21 +38,21 @@ export default function TransferPage({ params }: { params: Promise<{ id: string 
 
   return (
     <main className="mx-auto max-w-3xl p-6 space-y-4">
-      <h1 className="text-2xl font-semibold">Transfer Token #{tokenId}</h1>
+      <h1 className="text-2xl font-semibold text-zinc-100">Transfer Token #{tokenId}</h1>
       {!isConnected ? (
         <p className="text-sm">Connect your wallet to transfer.</p>
       ) : (
-        <div className="rounded-lg border p-4 space-y-3">
+        <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6 space-y-3 shadow-lg backdrop-blur">
           <div className="flex items-center gap-2">
-            <label className="w-32 text-sm">To</label>
-            <input value={to} onChange={(e) => setTo(e.target.value)} className="flex-1 rounded-md border px-3 py-1.5 text-sm" placeholder="0x..." />
+            <label className="w-32 text-sm text-zinc-300">To</label>
+            <input value={to} onChange={(e) => setTo(e.target.value)} className="flex-1 rounded-md border border-zinc-700 bg-zinc-800 px-3 py-1.5 text-sm text-zinc-100" placeholder="0x..." />
           </div>
           <div className="flex items-center gap-2">
-            <label className="w-32 text-sm">Amount</label>
-            <input type="number" value={amount} onChange={(e) => setAmount(Number(e.target.value))} className="flex-1 rounded-md border px-3 py-1.5 text-sm" />
+            <label className="w-32 text-sm text-zinc-300">Amount</label>
+            <input type="number" value={amount} onChange={(e) => setAmount(Number(e.target.value))} className="flex-1 rounded-md border border-zinc-700 bg-zinc-800 px-3 py-1.5 text-sm text-zinc-100" />
           </div>
           <Button onClick={submit}>{loading ? <span className="inline-flex items-center gap-2"><Spinner /> Send</span> : "Send"}</Button>
-          {msg && <p className="text-xs text-gray-600">{msg}</p>}
+          {msg && <p className="text-xs text-zinc-400">{msg}</p>}
         </div>
       )}
     </main>

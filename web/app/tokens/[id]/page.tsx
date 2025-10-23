@@ -58,33 +58,33 @@ export default function TokenDetailPage({ params }: { params: Promise<{ id: stri
 
   return (
     <main className="mx-auto max-w-3xl p-6 space-y-4">
-      <h1 className="text-2xl font-semibold">Token #{id}</h1>
+      <h1 className="text-2xl font-semibold text-zinc-100">Token #{id}</h1>
       {!isConnected ? (
         <p className="text-sm">Connect your wallet to view details.</p>
       ) : !meta ? (
         <p className="text-sm text-gray-500">Loading...</p>
       ) : (
         <div className="space-y-4">
-          <section className="rounded-lg border p-4">
-            <h2 className="text-lg font-medium">Metadata</h2>
+          <section className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6 shadow-lg backdrop-blur">
+            <h2 className="text-lg font-medium text-zinc-100">Metadata</h2>
             <div className="mt-2 text-sm">
-              <div><span className="font-medium">Name:</span> {meta.name}</div>
-              <div><span className="font-medium">Creator:</span> {meta.creator}</div>
-              <div><span className="font-medium">Total Supply:</span> {String(meta.totalSupply)}</div>
-              <div><span className="font-medium">Features:</span> <code className="text-xs">{meta.features}</code></div>
-              <div><span className="font-medium">Date:</span> {String(meta.dateCreated)}</div>
+              <div><span className="text-zinc-400">Name:</span> <span className="text-zinc-200">{meta.name}</span></div>
+              <div><span className="text-zinc-400">Creator:</span> <span className="text-zinc-200">{meta.creator}</span></div>
+              <div><span className="text-zinc-400">Total Supply:</span> <span className="text-zinc-200">{String(meta.totalSupply)}</span></div>
+              <div><span className="text-zinc-400">Features:</span> <code className="text-xs text-zinc-300">{meta.features}</code></div>
+              <div><span className="text-zinc-400">Date:</span> <span className="text-zinc-200">{String(meta.dateCreated)}</span></div>
             </div>
           </section>
-          <section className="rounded-lg border p-4">
-            <h2 className="text-lg font-medium">Your Balance</h2>
-            <div className="mt-2 text-sm">{balance !== null ? String(balance) : "-"}</div>
+          <section className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6 shadow-lg backdrop-blur">
+            <h2 className="text-lg font-medium text-zinc-100">Your Balance</h2>
+            <div className="mt-2 text-sm text-zinc-200">{balance !== null ? String(balance) : "-"}</div>
           </section>
-          <section className="rounded-lg border p-4">
-            <h2 className="text-lg font-medium">Parent Tree</h2>
+          <section className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6 shadow-lg backdrop-blur">
+            <h2 className="text-lg font-medium text-zinc-100">Parent Tree</h2>
             {tree.length === 0 ? (
-              <p className="mt-2 text-sm text-gray-500">No parent lineage.</p>
+              <p className="mt-2 text-sm text-zinc-400">No parent lineage.</p>
             ) : (
-              <ul className="mt-2 list-disc pl-5 text-sm">
+              <ul className="mt-2 list-disc pl-5 text-sm text-zinc-200">
                 {tree.map((n) => (
                   <li key={n.id.toString()}>
                     <span className="font-medium">#{n.id.toString()}</span> {n.name}

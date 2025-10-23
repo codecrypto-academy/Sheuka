@@ -101,4 +101,10 @@ export class Web3Service {
     const bal: bigint = await c.getTokenBalance(BigInt(tokenId), userAddress);
     return bal;
   }
+
+  async getUserTokens(address: string): Promise<bigint[]> {
+    const c = this.getContract();
+    const ids: bigint[] = await c.getUserTokens(address);
+    return ids;
+  }
 }

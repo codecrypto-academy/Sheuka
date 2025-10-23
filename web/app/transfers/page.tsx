@@ -80,25 +80,25 @@ export default function Page() {
   };
 
   return (
-    <main className="mx-auto max-w-6xl p-6 space-y-4">
-      <h1 className="text-2xl font-semibold">Transfers</h1>
+    <main className="mx-auto max-w-6xl p-6 space-y-6">
+      <h1 className="text-2xl font-semibold text-zinc-100">Transfers</h1>
       {!isConnected ? (
         <p className="text-sm">Connect your wallet to view transfers.</p>
       ) : (
         <div className="space-y-6">
           <section>
-            <h2 className="text-lg font-medium mb-2">Pending</h2>
+            <h2 className="mb-2 text-lg font-medium text-zinc-100">Pending</h2>
             <div className="space-y-2">
               {ids.filter((i) => details[i.toString()]?.status === 0).length === 0 ? (
-                <p className="text-sm text-gray-500">No pending transfers.</p>
+                <p className="text-sm text-zinc-400">No pending transfers.</p>
               ) : (
                 ids.filter((i) => details[i.toString()]?.status === 0).map((id) => {
                   const d = details[id.toString()];
                   return (
-                    <div key={id.toString()} className="flex items-center justify-between rounded-md border p-3">
+                    <div key={id.toString()} className="flex items-center justify-between rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4 shadow">
                       <div className="flex flex-col">
-                        <span className="text-sm">Transfer #{id.toString()}</span>
-                        <span className="text-xs text-gray-600">from: {d?.from} → to: {d?.to} | token: {String(d?.tokenId ?? "?")} | amount: {String(d?.amount ?? "?")} | date: {d ? new Date(Number(d.dateCreated) * 1000).toLocaleString() : "?"}</span>
+                        <span className="text-sm text-zinc-200">Transfer #{id.toString()}</span>
+                        <span className="text-xs text-zinc-400">from: {d?.from} → to: {d?.to} | token: {String(d?.tokenId ?? "?")} | amount: {String(d?.amount ?? "?")} | date: {d ? new Date(Number(d.dateCreated) * 1000).toLocaleString() : "?"}</span>
                       </div>
                       <div className="flex items-center gap-2">
                         <Button onClick={() => act(id, "accept")}>{loadingId === id.toString() ? <span className="inline-flex items-center gap-2"><Spinner /> Accept</span> : "Accept"}</Button>
@@ -111,20 +111,20 @@ export default function Page() {
             </div>
           </section>
           <section>
-            <h2 className="text-lg font-medium mb-2">History</h2>
+            <h2 className="mb-2 text-lg font-medium text-zinc-100">History</h2>
             <div className="space-y-2">
               {ids.filter((i) => [1,2].includes(details[i.toString()]?.status ?? -1)).length === 0 ? (
-                <p className="text-sm text-gray-500">No completed or rejected transfers.</p>
+                <p className="text-sm text-zinc-400">No completed or rejected transfers.</p>
               ) : (
                 ids.filter((i) => [1,2].includes(details[i.toString()]?.status ?? -1)).map((id) => {
                   const d = details[id.toString()];
                   const statusLabel = transferStatusLabel(d?.status ?? -1);
                   return (
-                    <div key={id.toString()} className="flex items-center justify-between rounded-md border p-3">
+                    <div key={id.toString()} className="flex items-center justify-between rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4 shadow">
                       <div className="flex flex-col">
-                        <span className="text-sm">Transfer #{id.toString()}</span>
-                        <span className="text-xs text-gray-600">from: {d?.from} → to: {d?.to} | token: {String(d?.tokenId ?? "?")} | amount: {String(d?.amount ?? "?")} | date: {d ? new Date(Number(d.dateCreated) * 1000).toLocaleString() : "?"}</span>
-                        <span className="text-xs">status: <Badge variant={transferStatusVariant(d?.status ?? -1)}>{statusLabel}</Badge></span>
+                        <span className="text-sm text-zinc-200">Transfer #{id.toString()}</span>
+                        <span className="text-xs text-zinc-400">from: {d?.from} → to: {d?.to} | token: {String(d?.tokenId ?? "?")} | amount: {String(d?.amount ?? "?")} | date: {d ? new Date(Number(d.dateCreated) * 1000).toLocaleString() : "?"}</span>
+                        <span className="text-xs text-zinc-300">status: <Badge variant={transferStatusVariant(d?.status ?? -1)}>{statusLabel}</Badge></span>
                       </div>
                     </div>
                   );
@@ -132,7 +132,7 @@ export default function Page() {
               )}
             </div>
           </section>
-          {msg && <p className="text-xs text-gray-600">{msg}</p>}
+          {msg && <p className="text-xs text-zinc-400">{msg}</p>}
         </div>
       )}
     </main>

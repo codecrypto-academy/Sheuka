@@ -7,12 +7,12 @@ export default function Header() {
   const { account, isConnected, connect, disconnect } = useWallet();
 
   return (
-    <header className="w-full border-b bg-white/50 backdrop-blur">
+    <header className="sticky top-0 z-40 w-full border-b border-zinc-800 bg-zinc-900/60 backdrop-blur">
       <div className="mx-auto max-w-6xl px-4 py-3 flex items-center justify-between">
-        <Link href="/" className="font-semibold tracking-tight">
+        <Link href="/" className="font-semibold tracking-tight text-zinc-100">
           Supply Chain Tracker
         </Link>
-        <nav className="flex items-center gap-4 text-sm">
+        <nav className="flex items-center gap-4 text-sm text-zinc-300">
           <Link href="/">Home</Link>
           <Link href="/dashboard">Dashboard</Link>
           <Link href="/tokens">Tokens</Link>
@@ -22,11 +22,11 @@ export default function Header() {
         </nav>
         <div className="flex items-center gap-2">
           {isConnected ? (
-            <button onClick={disconnect} className="rounded-md border px-3 py-1 text-sm">
+            <button onClick={disconnect} className="rounded-md border border-zinc-700 bg-zinc-800 px-3 py-1 text-sm text-zinc-100">
               {account?.slice(0, 6)}…{account?.slice(-4)}
             </button>
           ) : (
-            <button onClick={() => void connect()} className="rounded-md border px-3 py-1 text-sm">
+            <button onClick={() => void connect()} className="rounded-md border border-zinc-700 bg-zinc-800 px-3 py-1 text-sm text-zinc-100">
               Connect
             </button>
           )}

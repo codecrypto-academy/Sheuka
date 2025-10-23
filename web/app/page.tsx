@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useWallet } from "@/src/hooks/useWallet";
 import { Web3Service } from "@/src/lib/web3";
 import { CONTRACT_CONFIG } from "@/src/contracts/config";
@@ -18,9 +19,12 @@ export default function Home() {
   const [role, setRole] = useState<string>("Producer");
   const [message, setMessage] = useState<string>("");
   return (
-    <main className="mx-auto max-w-6xl p-6 space-y-4">
-      <h1 className="text-2xl font-semibold">Welcome to Supply Chain Tracker</h1>
-      <div className="rounded-lg border p-4">
+    <main className="mx-auto max-w-6xl p-6 space-y-6">
+      <section className="rounded-2xl border border-zinc-700 bg-zinc-800 p-6 shadow-lg backdrop-blur">
+        <h1 className="text-2xl font-semibold text-zinc-100">Supply Chain Tracker</h1>
+        <p className="mt-1 text-sm text-zinc-400">Gestiona roles, tokens y transferencias con trazabilidad completa.</p>
+      </section>
+      <div className="rounded-2xl border border-zinc-700 bg-zinc-800 p-6 shadow-lg backdrop-blur">
         <p className="text-sm text-gray-600">Connection</p>
         {isConnected ? (
           <div className="mt-2 flex items-center gap-3">
@@ -44,7 +48,7 @@ export default function Home() {
             </button>
         )}
       </div>
-      <div className="rounded-lg border p-4">
+      <div className="rounded-2xl border border-zinc-700 bg-zinc-800 p-6 shadow-lg backdrop-blur">
         <p className="text-sm text-gray-600">Registration status</p>
         {!isConnected ? (
           <p className="text-sm">Connect your wallet to request a role.</p>
@@ -90,6 +94,16 @@ export default function Home() {
           </div>
         )}
       </div>
+      <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <Link href="/tokens" className="rounded-2xl border border-zinc-700 bg-zinc-800 p-6 shadow hover:border-zinc-600 transition">
+          <h3 className="text-zinc-100 font-medium">Tokens</h3>
+          <p className="text-sm text-zinc-400">Crea y gestiona tus tokens</p>
+        </Link>
+        <Link href="/transfers" className="rounded-2xl border border-zinc-700 bg-zinc-800 p-6 shadow hover:border-zinc-600 transition">
+          <h3 className="text-zinc-100 font-medium">Transferencias</h3>
+          <p className="text-sm text-zinc-400">Acepta o rechaza pendientes</p>
+        </Link>
+      </section>
     </main>
   );
 }
