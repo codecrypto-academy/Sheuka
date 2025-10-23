@@ -257,3 +257,17 @@
   - build: OK
   - lint: OK
 
+## H4-S2 Implementar hook useWallet para conectar y desconectar MetaMask
+
+- Fecha/hora (Europe/Madrid): 23/10/2025, 15:40:40
+
+- Resumen de acciones:
+  - Añadido `web/src/hooks/useWallet.ts` que expone `account`, `chainId`, `provider`, `isConnected`, `connect`, `disconnect`
+  - Verificado build/lint tras la incorporación del hook
+
+- Comandos ejecutados:
+  - cd web && npm run lint && npm run build
+
+- Resultados de checks:
+  - lint/build: OK
+
