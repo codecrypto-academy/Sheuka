@@ -121,8 +121,56 @@ contract SupplyChain {
     }
 
     function transfer(address to, uint256 tokenId, uint256 amount) public {
+        require(to != address(0), "Invalid to");
+        require(amount > 0, "Zero amount");
+        uint256 uid = addressToUserId[msg.sender];
+        require(uid != 0 && users[uid].status == UserStatus.Approved, "Not approved");
+        require(tokenId > 0 && tokenId < nextTokenId, "Token not found");
+
+        Token storage t = tokens[tokenId];
+        uint256 senderBalance = t.balance[msg.sender];
+        require(senderBalance >= amount, "Insufficient balance");
+
+        // Temporarily deduct balance until transfer is accepted or rejected
+        t.balance[msg.sender] = senderBalance - amount;
+
         uint256 newTransferId = nextTransferId;
         nextTransferId = newTransferId + 1;
+        transfers[newTransferId] = Transfer({
+            id: newTransferId,
+            from: msg.sender,
+            to: to,
+            tokenId: tokenId,
+            dateCreated: block.timestamp,
+            amount: amount,
+            status: TransferStatus.Pending
+        });
+
         emit TransferRequested(newTransferId, msg.sender, to, tokenId, amount);
+    }
+
+    function acceptTransfer(uint256 transferId) public {
+        require(transferId > 0 && transferId < nextTransferId, "Transfer not found");
+        Transfer storage tr = transfers[transferId];
+        require(tr.status == TransferStatus.Pending, "Not pending");
+        require(msg.sender == tr.to, "Only recipient");
+
+        Token storage t = tokens[tr.tokenId];
+        t.balance[tr.to] += tr.amount;
+        tr.status = TransferStatus.Accepted;
+        emit TransferAccepted(transferId);
+    }
+
+    function rejectTransfer(uint256 transferId) public {
+        require(transferId > 0 && transferId < nextTransferId, "Transfer not found");
+        Transfer storage tr = transfers[transferId];
+        require(tr.status == TransferStatus.Pending, "Not pending");
+        require(msg.sender == tr.to || msg.sender == admin, "Only recipient or admin");
+
+        Token storage t = tokens[tr.tokenId];
+        // Restore the deducted balance to sender
+        t.balance[tr.from] += tr.amount;
+        tr.status = TransferStatus.Rejected;
+        emit TransferRejected(transferId);
     }
 }

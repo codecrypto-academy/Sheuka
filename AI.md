@@ -179,3 +179,19 @@
 - Resultados de checks:
   - tests/build: OK
 
+## H3-S3 Implementar flujo de transferencias: transfer, acceptTransfer y rejectTransfer
+
+- Fecha/hora (Europe/Madrid): 23/10/2025, 11:42:17
+
+- Resumen de acciones:
+  - Lógica de `transfer` con deducción temporal de saldo y creación de solicitud Pending
+  - `acceptTransfer` (solo receptor) acredita saldo y marca Accepted
+  - `rejectTransfer` (receptor o admin) restaura saldo y marca Rejected
+  - Tests actualizados para iniciar transferencia desde usuario aprobado con balance
+
+- Comandos ejecutados:
+  - wsl -e bash -lc "cd /mnt/e/CodeCrypto/source/98_pfm_traza_2025/sc && forge test -vvv"
+
+- Resultados de checks:
+  - tests/build: OK
+
