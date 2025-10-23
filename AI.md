@@ -87,3 +87,18 @@
 - Resultados de checks:
   - forge build: OK
 
+## H2-S2 Crear structs User, Token y Transfer
+
+- Fecha/hora (Europe/Madrid): 23/10/2025, 11:19:34
+
+- Resumen de acciones:
+  - Añadidos structs `User`, `Token` (con mapping de balances) y `Transfer`
+  - Declaradas variables de estado, mappings y eventos base en `SupplyChain`
+  - Formateado y verificado build
+
+- Comandos ejecutados:
+  - wsl -e bash -lc "cd /mnt/e/CodeCrypto/source/98_pfm_traza_2025/sc && forge fmt && forge build"
+
+- Resultados de checks:
+  - forge build: OK
+
