@@ -55,4 +55,39 @@ export class Web3Service {
     const tx = await c.createToken(name, BigInt(totalSupply), features, BigInt(parentId));
     await tx.wait?.();
   }
+
+  async transfer(to: string, tokenId: number, amount: number): Promise<void> {
+    if (!this.provider) throw new Error("No provider");
+    const signer = await this.provider.getSigner();
+    const c = new ethers.Contract(CONTRACT_CONFIG.address, CONTRACT_CONFIG.abi, signer);
+    const tx = await c.transfer(to, BigInt(tokenId), BigInt(amount));
+    await tx.wait?.();
+  }
+
+  async acceptTransfer(transferId: number): Promise<void> {
+    if (!this.provider) throw new Error("No provider");
+    const signer = await this.provider.getSigner();
+    const c = new ethers.Contract(CONTRACT_CONFIG.address, CONTRACT_CONFIG.abi, signer);
+    const tx = await c.acceptTransfer(BigInt(transferId));
+    await tx.wait?.();
+  }
+
+  async rejectTransfer(transferId: number): Promise<void> {
+    if (!this.provider) throw new Error("No provider");
+    const signer = await this.provider.getSigner();
+    const c = new ethers.Contract(CONTRACT_CONFIG.address, CONTRACT_CONFIG.abi, signer);
+    const tx = await c.rejectTransfer(BigInt(transferId));
+    await tx.wait?.();
+  }
+
+  async getUserTransfers(address: string): Promise<bigint[]> {
+    const c = this.getContract();
+    const ids: bigint[] = await c.getUserTransfers(address);
+    return ids;
+  }
+
+  async getTransfer(transferId: number) {
+    const c = this.getContract();
+    return await c.getTransfer(BigInt(transferId));
+  }
 }

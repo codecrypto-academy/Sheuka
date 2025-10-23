@@ -15,6 +15,58 @@ export const CONTRACT_CONFIG = {
       stateMutability: "view",
       type: "function"
     },
+    // transfer(address,uint256,uint256)
+    {
+      inputs: [
+        { internalType: "address", name: "to", type: "address" },
+        { internalType: "uint256", name: "tokenId", type: "uint256" },
+        { internalType: "uint256", name: "amount", type: "uint256" }
+      ],
+      name: "transfer",
+      outputs: [],
+      stateMutability: "nonpayable",
+      type: "function"
+    },
+    // acceptTransfer(uint256)
+    {
+      inputs: [{ internalType: "uint256", name: "transferId", type: "uint256" }],
+      name: "acceptTransfer",
+      outputs: [],
+      stateMutability: "nonpayable",
+      type: "function"
+    },
+    // rejectTransfer(uint256)
+    {
+      inputs: [{ internalType: "uint256", name: "transferId", type: "uint256" }],
+      name: "rejectTransfer",
+      outputs: [],
+      stateMutability: "nonpayable",
+      type: "function"
+    },
+    // getUserTransfers(address) returns (uint[])
+    {
+      inputs: [{ internalType: "address", name: "userAddress", type: "address" }],
+      name: "getUserTransfers",
+      outputs: [{ internalType: "uint256[]", name: "", type: "uint256[]" }],
+      stateMutability: "view",
+      type: "function"
+    },
+    // getTransfer(uint256) returns Transfer
+    {
+      inputs: [{ internalType: "uint256", name: "transferId", type: "uint256" }],
+      name: "getTransfer",
+      outputs: [
+        { internalType: "uint256", name: "id", type: "uint256" },
+        { internalType: "address", name: "from", type: "address" },
+        { internalType: "address", name: "to", type: "address" },
+        { internalType: "uint256", name: "tokenId", type: "uint256" },
+        { internalType: "uint256", name: "dateCreated", type: "uint256" },
+        { internalType: "uint256", name: "amount", type: "uint256" },
+        { internalType: "uint8", name: "status", type: "uint8" }
+      ],
+      stateMutability: "view",
+      type: "function"
+    },
     // createToken(string,uint256,string,uint256)
     {
       inputs: [

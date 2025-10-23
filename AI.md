@@ -390,3 +390,19 @@
 - Resultados de checks:
   - lint/build: OK
 
+## H5-S5 UI de transferencias: enviar, aceptar y rechazar
+
+- Fecha/hora (Europe/Madrid): 23/10/2025, 18:57:56
+
+- Resumen de acciones:
+  - ABI/servicio extendidos con `transfer`, `acceptTransfer`, `rejectTransfer`, `getUserTransfers`, `getTransfer`
+  - Página `/tokens/[id]/transfer` con formulario (to, amount)
+  - Página `/transfers` con listado básico y acciones aceptar/rechazar
+  - Build/lint verificados
+
+- Comandos ejecutados:
+  - cd web && npm run lint && npm run build
+
+- Resultados de checks:
+  - lint/build: OK
+
