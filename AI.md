@@ -300,3 +300,19 @@
 - Resultados de checks:
   - lint/build: OK
 
+## H4-S5 Integrar Tailwind CSS y componentes de shadcn/ui
+
+- Fecha/hora (Europe/Madrid): 23/10/2025, 18:09:34
+
+- Resumen de acciones:
+  - Instalado y configurado Tailwind CSS con `@tailwindcss/postcss`
+  - Añadidos componentes base: `Button`, `Card`, `Label`, `Select`
+  - Verificados build y lint del frontend
+
+- Comandos ejecutados:
+  - cd web && npm i -D tailwindcss postcss autoprefixer @tailwindcss/postcss
+  - cd web && npm run lint && npm run build
+
+- Resultados de checks:
+  - lint/build: OK
+
