@@ -345,3 +345,18 @@
 - Resultados de checks:
   - lint/build: OK
 
+## H5-S2 Permitir a los usuarios solicitar registro según su rol
+
+- Fecha/hora (Europe/Madrid): 23/10/2025, 18:26:33
+
+- Resumen de acciones:
+  - UI en `/` con selector de rol y botón de solicitud
+  - Servicio Web3 para `requestUserRole` y aviso si falta configurar address
+  - Build/lint verificados
+
+- Comandos ejecutados:
+  - cd web && npm run lint && npm run build
+
+- Resultados de checks:
+  - lint/build: OK
+

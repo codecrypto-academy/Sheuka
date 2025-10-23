@@ -1,9 +1,16 @@
 "use client";
 
+import { useState } from "react";
 import { useWallet } from "@/src/hooks/useWallet";
+import { Web3Service } from "@/src/lib/web3";
+import { CONTRACT_CONFIG } from "@/src/contracts/config";
+import { Button } from "@/src/components/ui/button";
+import { Select } from "@/src/components/ui/select";
 
 export default function Home() {
-  const { isConnected, account, connect, disconnect } = useWallet();
+  const { isConnected, account, connect, disconnect, provider } = useWallet();
+  const [role, setRole] = useState<string>("Producer");
+  const [message, setMessage] = useState<string>("");
   return (
     <main className="mx-auto max-w-6xl p-6 space-y-4">
       <h1 className="text-2xl font-semibold">Welcome to Supply Chain Tracker</h1>
@@ -21,7 +28,43 @@ export default function Home() {
       </div>
       <div className="rounded-lg border p-4">
         <p className="text-sm text-gray-600">Registration status</p>
-        <p className="text-sm">Pending UI — will be implemented in H5-S2/S3.</p>
+        {!isConnected ? (
+          <p className="text-sm">Connect your wallet to request a role.</p>
+        ) : (
+          <div className="mt-2 flex flex-col gap-2">
+            {CONTRACT_CONFIG.address === "0x0000000000000000000000000000000000000000" ? (
+              <p className="text-xs text-amber-600">Contract address not configured. Set it in src/contracts/config.ts to enable role requests.</p>
+            ) : (
+              <>
+                <div className="flex items-center gap-2">
+                  <label htmlFor="role" className="text-sm">Role</label>
+                  <Select id="role" value={role} onChange={(e) => setRole(e.target.value)}>
+                    <option>Producer</option>
+                    <option>Factory</option>
+                    <option>Retailer</option>
+                    <option>Consumer</option>
+                  </Select>
+                  <Button
+                    onClick={async () => {
+                      try {
+                        setMessage("Sending request...");
+                        const svc = new Web3Service(provider);
+                        await svc.requestUserRole(role);
+                        setMessage("Role request sent. Awaiting admin approval.");
+                      } catch (err) {
+                        const msg = err instanceof Error ? err.message : "Failed to send role request";
+                        setMessage(msg);
+                      }
+                    }}
+                  >
+                    Request role
+                  </Button>
+                </div>
+                {message && <p className="text-xs text-gray-600">{message}</p>}
+              </>
+            )}
+          </div>
+        )}
       </div>
     </main>
   );
