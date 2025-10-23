@@ -195,3 +195,19 @@
 - Resultados de checks:
   - tests/build: OK
 
+## H3-S4 Validar flujo Producer→Factory→Retailer→Consumer y balances
+
+- Fecha/hora (Europe/Madrid): 23/10/2025, 11:42:17
+
+- Resumen de acciones:
+  - Añadidas restricciones de flujo de roles (Producer→Factory→Retailer→Consumer) en aceptación
+  - Bloqueado que Consumer inicie transferencias
+  - Añadido `getTokenBalance` y helpers de comparación de roles
+  - Tests: creación de usuario recipient con vm.prank, rechazo por admin restaura saldo
+
+- Comandos ejecutados:
+  - wsl -e bash -lc "cd /mnt/e/CodeCrypto/source/98_pfm_traza_2025/sc && forge test -vvv"
+
+- Resultados de checks:
+  - tests/build: OK
+
