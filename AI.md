@@ -148,3 +148,18 @@
   - build: OK
   - tests: OK (eventos emitidos con parámetros esperados)
 
+## H3-S1 Implementar funciones para solicitud y gestión de roles
+
+- Fecha/hora (Europe/Madrid): 23/10/2025, 11:42:17
+
+- Resumen de acciones:
+  - Implementadas funciones: `requestUserRole`, `changeStatusUser`, `getUserInfo`, `isAdmin`
+  - Persistencia mínima en mappings y emisión de eventos correspondientes
+  - Formateado y ejecución de tests
+
+- Comandos ejecutados:
+  - wsl -e bash -lc "cd /mnt/e/CodeCrypto/source/98_pfm_traza_2025/sc && forge fmt && forge test -vvv"
+
+- Resultados de checks:
+  - build/tests: OK
+

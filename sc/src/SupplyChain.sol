@@ -64,8 +64,41 @@ contract SupplyChain {
         admin = msg.sender;
     }
 
+    // H2 scaffolding
     function requestUserRole(string memory role) public {
+        uint256 existingId = addressToUserId[msg.sender];
+        if (existingId == 0) {
+            uint256 newId = nextUserId;
+            nextUserId = newId + 1;
+            users[newId] = User({id: newId, userAddress: msg.sender, role: role, status: UserStatus.Pending});
+            addressToUserId[msg.sender] = newId;
+        } else {
+            User storage u = users[existingId];
+            u.role = role;
+            u.status = UserStatus.Pending;
+        }
         emit UserRoleRequested(msg.sender, role);
+        emit UserStatusChanged(msg.sender, UserStatus.Pending);
+    }
+
+    function changeStatusUser(address userAddress, UserStatus newStatus) public {
+        require(msg.sender == admin, "Only admin");
+        uint256 uid = addressToUserId[userAddress];
+        require(uid != 0, "User not found");
+        users[uid].status = newStatus;
+        emit UserStatusChanged(userAddress, newStatus);
+    }
+
+    function getUserInfo(address userAddress) public view returns (User memory) {
+        uint256 uid = addressToUserId[userAddress];
+        if (uid == 0) {
+            return User({id: 0, userAddress: address(0), role: "", status: UserStatus.Rejected});
+        }
+        return users[uid];
+    }
+
+    function isAdmin(address userAddress) public view returns (bool) {
+        return userAddress == admin;
     }
 
     function createToken(string memory name, uint256 totalSupply, string memory features, uint256 parentId) public {
