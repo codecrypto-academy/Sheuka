@@ -126,6 +126,8 @@ contract SupplyChain {
         uint256 uid = addressToUserId[msg.sender];
         require(uid != 0 && users[uid].status == UserStatus.Approved, "Not approved");
         require(tokenId > 0 && tokenId < nextTokenId, "Token not found");
+        // Consumer cannot initiate transfers further in the chain
+        require(!_roleEq(users[uid].role, "Consumer"), "Consumer cannot transfer");
 
         Token storage t = tokens[tokenId];
         uint256 senderBalance = t.balance[msg.sender];
@@ -154,6 +156,11 @@ contract SupplyChain {
         Transfer storage tr = transfers[transferId];
         require(tr.status == TransferStatus.Pending, "Not pending");
         require(msg.sender == tr.to, "Only recipient");
+        uint256 fromId = addressToUserId[tr.from];
+        uint256 toId = addressToUserId[tr.to];
+        require(fromId != 0 && users[fromId].status == UserStatus.Approved, "From not approved");
+        require(toId != 0 && users[toId].status == UserStatus.Approved, "To not approved");
+        require(_isNextRole(users[fromId].role, users[toId].role), "Invalid role transfer");
 
         Token storage t = tokens[tr.tokenId];
         t.balance[tr.to] += tr.amount;
@@ -172,5 +179,23 @@ contract SupplyChain {
         t.balance[tr.from] += tr.amount;
         tr.status = TransferStatus.Rejected;
         emit TransferRejected(transferId);
+    }
+
+    function getTokenBalance(uint256 tokenId, address user) public view returns (uint256) {
+        require(tokenId > 0 && tokenId < nextTokenId, "Token not found");
+        return tokens[tokenId].balance[user];
+    }
+
+    function _isNextRole(string memory fromRole, string memory toRole) internal pure returns (bool) {
+        bytes32 f = keccak256(abi.encodePacked(fromRole));
+        bytes32 t = keccak256(abi.encodePacked(toRole));
+        if (f == keccak256(abi.encodePacked("Producer")) && t == keccak256(abi.encodePacked("Factory"))) return true;
+        if (f == keccak256(abi.encodePacked("Factory")) && t == keccak256(abi.encodePacked("Retailer"))) return true;
+        if (f == keccak256(abi.encodePacked("Retailer")) && t == keccak256(abi.encodePacked("Consumer"))) return true;
+        return false;
+    }
+
+    function _roleEq(string memory a, string memory b) internal pure returns (bool) {
+        return keccak256(abi.encodePacked(a)) == keccak256(abi.encodePacked(b));
     }
 }
