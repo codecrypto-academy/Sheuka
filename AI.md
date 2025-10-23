@@ -54,3 +54,22 @@
   - Next.js build: OK
   - ESLint: OK
 
+## H1-S4 Verificar ejecución de anvil, forge build y npm run dev
+
+- Fecha/hora (Europe/Madrid): 23/10/2025, 11:19:34
+
+- Resumen de acciones:
+  - Anvil iniciado en WSL para verificación rápida
+  - `forge build` ejecutado en `sc/`
+  - Next.js dev levantado temporalmente y verificación de disponibilidad
+
+- Comandos ejecutados:
+  - wsl -e bash -lc "export PATH=\"$HOME/.foundry/bin:$PATH\"; nohup anvil &"
+  - wsl -e bash -lc "cd /mnt/e/CodeCrypto/source/98_pfm_traza_2025/sc && forge build"
+  - npm run dev (temporal) en `web/` y probe `http://localhost:3000`
+
+- Resultados de checks:
+  - anvil: iniciado (WSL)
+  - forge build: OK
+  - Next.js dev: OK (servido en localhost:3000)
+
