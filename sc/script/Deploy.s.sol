@@ -5,5 +5,3 @@ pragma solidity ^0.8.24;
 // This keeps the repository structure consistent and ready for future steps.
 
 contract Deploy {}
-
-

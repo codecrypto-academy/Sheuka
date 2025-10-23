@@ -54,7 +54,9 @@ contract SupplyChain {
     mapping(address => uint256) public addressToUserId;
 
     event TokenCreated(uint256 indexed tokenId, address indexed creator, string name, uint256 totalSupply);
-    event TransferRequested(uint256 indexed transferId, address indexed from, address indexed to, uint256 tokenId, uint256 amount);
+    event TransferRequested(
+        uint256 indexed transferId, address indexed from, address indexed to, uint256 tokenId, uint256 amount
+    );
     event TransferAccepted(uint256 indexed transferId);
     event TransferRejected(uint256 indexed transferId);
     event UserRoleRequested(address indexed user, string role);
@@ -102,6 +104,8 @@ contract SupplyChain {
     }
 
     function createToken(string memory name, uint256 totalSupply, string memory features, uint256 parentId) public {
+        uint256 uid = addressToUserId[msg.sender];
+        require(uid != 0 && users[uid].status == UserStatus.Approved, "Not approved");
         uint256 newId = nextTokenId;
         nextTokenId = newId + 1;
         Token storage t = tokens[newId];
@@ -122,5 +126,3 @@ contract SupplyChain {
         emit TransferRequested(newTransferId, msg.sender, to, tokenId, amount);
     }
 }
-
-

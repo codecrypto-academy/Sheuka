@@ -163,3 +163,19 @@
 - Resultados de checks:
   - build/tests: OK
 
+## H3-S2 Implementar creación de tokens con metadatos y balances
+
+- Fecha/hora (Europe/Madrid): 23/10/2025, 11:42:17
+
+- Resumen de acciones:
+  - `createToken` ahora requiere usuario aprobado (UserStatus.Approved)
+  - Persistencia de metadatos JSON y `parentId`; asignación de balance inicial
+  - Añadidos tests: aprobado puede crear; no aprobado revierte
+  - Formateado y ejecución de tests
+
+- Comandos ejecutados:
+  - wsl -e bash -lc "cd /mnt/e/CodeCrypto/source/98_pfm_traza_2025/sc && forge fmt && forge test -vvv"
+
+- Resultados de checks:
+  - tests/build: OK
+

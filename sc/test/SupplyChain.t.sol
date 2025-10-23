@@ -1,10 +1,17 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import "forge-std/Test.sol";
 import {SupplyChain} from "../src/SupplyChain.sol";
 
-contract SupplyChainTest is Test {
+// Minimal cheatcodes interface to avoid external deps
+interface Vm {
+    function expectEmit(bool, bool, bool, bool) external;
+    function expectRevert(bytes calldata) external;
+}
+
+Vm constant vm = Vm(address(uint160(uint256(keccak256("hevm cheat code")))));
+
+contract SupplyChainTest {
     SupplyChain sc;
 
     function setUp() public {
@@ -18,6 +25,9 @@ contract SupplyChainTest is Test {
     }
 
     function testTokenCreatedEvent() public {
+        // Ensure caller is approved before creating a token
+        sc.requestUserRole("Producer");
+        sc.changeStatusUser(address(this), SupplyChain.UserStatus.Approved);
         vm.expectEmit(true, true, false, true);
         emit SupplyChain.TokenCreated(1, address(this), "Raw", 100);
         sc.createToken("Raw", 100, "{}", 0);
@@ -28,4 +38,51 @@ contract SupplyChainTest is Test {
         emit SupplyChain.TransferRequested(1, address(this), address(0xBEEF), 1, 10);
         sc.transfer(address(0xBEEF), 1, 10);
     }
+
+    function testUnapprovedUserCannotCreateToken() public {
+        vm.expectRevert(bytes("Not approved"));
+        sc.createToken("Raw", 10, "{\"q\":1}", 0);
+    }
+
+    function testApprovedUserCanCreateTokenWithMetadata() public {
+        // Request role then approve self (admin is this contract in setUp)
+        sc.requestUserRole("Producer");
+        sc.changeStatusUser(address(this), SupplyChain.UserStatus.Approved);
+
+        vm.expectEmit(true, true, false, true);
+        emit SupplyChain.TokenCreated(1, address(this), "Copper", 500);
+        sc.createToken("Copper", 500, "{\"purity\":\"99%\"}", 0);
+
+        // Read token data (except balances) via public getter
+        (
+            uint256 id,
+            address creator,
+            string memory name,
+            uint256 totalSupply,
+            string memory features,
+            uint256 parentId,
+            uint256 dateCreated
+        ) = sc.tokens(1);
+
+        _assertEq(id, 1, "id");
+        _assertEq(creator, address(this), "creator");
+        _assertEq(name, "Copper", "name");
+        _assertEq(totalSupply, 500, "supply");
+        _assertEq(features, "{\"purity\":\"99%\"}", "features");
+        _assertEq(parentId, 0, "parentId");
+        require(dateCreated > 0, "dateCreated");
+    }
+}
+
+// Simple assertion helpers
+function _assertEq(uint256 a, uint256 b, string memory tag) pure {
+    require(a == b, tag);
+}
+
+function _assertEq(address a, address b, string memory tag) pure {
+    require(a == b, tag);
+}
+
+function _assertEq(string memory a, string memory b, string memory tag) pure {
+    require(keccak256(bytes(a)) == keccak256(bytes(b)), tag);
 }
