@@ -453,3 +453,19 @@
 - Resultados de checks:
   - lint/build: OK
 
+## H5-S9 Mostrar estados y roles correctamente en la UI
+
+- Fecha/hora (Europe/Madrid): 23/10/2025, 19:36:25
+
+- Resumen de acciones:
+  - Añadido `web/src/components/ui/badge.tsx` y helpers `web/src/lib/status.ts`
+  - Home: badge de estado/rol del usuario
+  - `/transfers`: badges para Pending/Accepted/Rejected y fecha legible
+  - Build/lint verificados
+
+- Comandos ejecutados:
+  - cd web && npm run lint && npm run build
+
+- Resultados de checks:
+  - lint/build: OK
+

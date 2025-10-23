@@ -4,6 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import { useWallet } from "@/src/hooks/useWallet";
 import { Web3Service } from "@/src/lib/web3";
 import { Button } from "@/src/components/ui/button";
+import { Badge } from "@/src/components/ui/badge";
+import { transferStatusLabel, transferStatusVariant } from "@/src/lib/status";
 
 export default function Page() {
   const { isConnected, account, provider } = useWallet();
@@ -107,13 +109,13 @@ export default function Page() {
               ) : (
                 ids.filter((i) => [1,2].includes(details[i.toString()]?.status ?? -1)).map((id) => {
                   const d = details[id.toString()];
-                  const statusLabel = d?.status === 1 ? "Accepted" : d?.status === 2 ? "Rejected" : String(d?.status ?? "?");
+                  const statusLabel = transferStatusLabel(d?.status ?? -1);
                   return (
                     <div key={id.toString()} className="flex items-center justify-between rounded-md border p-3">
                       <div className="flex flex-col">
                         <span className="text-sm">Transfer #{id.toString()}</span>
                         <span className="text-xs text-gray-600">from: {d?.from} → to: {d?.to} | token: {String(d?.tokenId ?? "?")} | amount: {String(d?.amount ?? "?")} | date: {d ? new Date(Number(d.dateCreated) * 1000).toLocaleString() : "?"}</span>
-                        <span className="text-xs">status: {statusLabel}</span>
+                        <span className="text-xs">status: <Badge variant={transferStatusVariant(d?.status ?? -1)}>{statusLabel}</Badge></span>
                       </div>
                     </div>
                   );

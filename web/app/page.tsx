@@ -1,11 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useWallet } from "@/src/hooks/useWallet";
 import { Web3Service } from "@/src/lib/web3";
 import { CONTRACT_CONFIG } from "@/src/contracts/config";
 import { Button } from "@/src/components/ui/button";
 import { Select } from "@/src/components/ui/select";
+import { Badge } from "@/src/components/ui/badge";
+import { userStatusLabel, userStatusVariant } from "@/src/lib/status";
 
 export default function Home() {
   const { isConnected, account, connect, disconnect, provider } = useWallet();
@@ -32,6 +34,10 @@ export default function Home() {
           <p className="text-sm">Connect your wallet to request a role.</p>
         ) : (
           <div className="mt-2 flex flex-col gap-2">
+            {/* Display current status if contract configured */}
+            {CONTRACT_CONFIG.address !== "0x0000000000000000000000000000000000000000" && account && (
+              <UserStatusInline />
+            )}
             {CONTRACT_CONFIG.address === "0x0000000000000000000000000000000000000000" ? (
               <p className="text-xs text-amber-600">Contract address not configured. Set it in src/contracts/config.ts to enable role requests.</p>
             ) : (
@@ -67,5 +73,35 @@ export default function Home() {
         )}
       </div>
     </main>
+  );
+}
+
+function UserStatusInline() {
+  const { account, provider } = useWallet();
+  const [status, setStatus] = useState<number | null>(null);
+  const [role, setRole] = useState<string>("");
+
+  useEffect(() => {
+    const run = async () => {
+      if (!account) return;
+      try {
+        const svc = new Web3Service(provider);
+        const info = await svc.getUserInfo(account);
+        setStatus(info.status);
+        setRole(info.role);
+      } catch {
+        // ignore
+      }
+    };
+    void run();
+  }, [account, provider]);
+
+  if (!account || status === null) return null;
+  return (
+    <div className="flex items-center gap-2 text-sm">
+      <span>Current:</span>
+      <Badge variant={userStatusVariant(status)}>{userStatusLabel(status)}</Badge>
+      {role && <span className="text-xs text-gray-600">({role})</span>}
+    </div>
   );
 }
