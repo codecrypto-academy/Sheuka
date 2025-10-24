@@ -1,21 +1,33 @@
 import Link from "next/link";
+import { Badge } from "@/src/components/ui/badge";
 
 export function TokenCard({ token }: { token: { id: bigint; name: string; balance?: bigint; parentId?: bigint } }) {
   return (
-    <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4 hover:border-zinc-700 transition shadow">
-      <div className="mb-2 flex items-center justify-between">
-        <h3 className="font-medium text-zinc-100">{token.name || `Token #${token.id.toString()}`}</h3>
-        <span className="text-xs text-zinc-400">#{token.id.toString()}</span>
+    <div className="surface transition hover:border-indigo-200 hover:bg-indigo-50">
+      <div className="mb-4 flex items-center justify-between gap-4">
+        <div>
+          <h3 className="text-base font-semibold text-slate-900">
+            {token.name || `Token #${token.id.toString()}`}
+          </h3>
+          <p className="mt-1 text-xs text-slate-500">ID #{token.id.toString()}</p>
+        </div>
+        <Badge variant="indigo">Token</Badge>
       </div>
       {token.balance !== undefined && (
-        <div className="text-sm text-zinc-400">Balance: {token.balance.toString()}</div>
+        <div className="text-sm text-slate-700">
+          <span className="text-slate-500">Balance:</span> {token.balance.toString()}
+        </div>
       )}
       {token.parentId && token.parentId !== BigInt(0) && (
-        <div className="mt-1 text-xs text-zinc-500">Parent: {token.parentId.toString()}</div>
+        <div className="mt-1 text-xs text-slate-500">Parent: {token.parentId.toString()}</div>
       )}
-      <div className="mt-4 flex gap-2">
-        <Link href={`/tokens/${token.id.toString()}`} className="text-sm underline">Ver</Link>
-        <Link href={`/tokens/${token.id.toString()}/transfer`} className="text-sm underline">Transferir</Link>
+      <div className="mt-6 flex flex-wrap gap-3 text-sm">
+        <Link href={`/tokens/${token.id.toString()}`} className="font-medium text-indigo-600 hover:text-indigo-500">
+          Ver detalles
+        </Link>
+        <Link href={`/tokens/${token.id.toString()}/transfer`} className="text-slate-500 hover:text-slate-700">
+          Transferir
+        </Link>
       </div>
     </div>
   );

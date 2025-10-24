@@ -6,7 +6,7 @@ export function Select(
   const { className = "", ...rest } = props;
   return (
     <select
-      className={`rounded-md border bg-white px-3 py-1.5 text-sm ${className}`}
+      className={`rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 shadow-sm transition focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-white ${className}`}
       {...rest}
     />
   );

@@ -80,59 +80,103 @@ export default function Page() {
   };
 
   return (
-    <main className="mx-auto max-w-6xl p-6 space-y-6">
-      <h1 className="text-2xl font-semibold text-zinc-100">Transfers</h1>
+    <main className="page-shell space-y-8">
+      <div className="space-y-2">
+        <h1 className="text-3xl font-bold text-slate-900">Transferencias</h1>
+        <p className="text-sm text-slate-600">Gestiona solicitudes pendientes y revisa tu historial reciente.</p>
+      </div>
       {!isConnected ? (
-        <p className="text-sm">Connect your wallet to view transfers.</p>
+        <p className="text-sm text-slate-500">Conecta tu wallet para ver transferencias.</p>
       ) : (
         <div className="space-y-6">
-          <section>
-            <h2 className="mb-2 text-lg font-medium text-zinc-100">Pending</h2>
-            <div className="space-y-2">
+          <section className="surface space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-semibold text-slate-900">Pendientes</h2>
+              <Badge variant="yellow">{ids.filter((i) => details[i.toString()]?.status === 0).length} abiertas</Badge>
+            </div>
+            <div className="space-y-3">
               {ids.filter((i) => details[i.toString()]?.status === 0).length === 0 ? (
-                <p className="text-sm text-zinc-400">No pending transfers.</p>
+                <p className="text-sm text-slate-500">No tienes transferencias pendientes.</p>
               ) : (
-                ids.filter((i) => details[i.toString()]?.status === 0).map((id) => {
-                  const d = details[id.toString()];
-                  return (
-                    <div key={id.toString()} className="flex items-center justify-between rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4 shadow">
-                      <div className="flex flex-col">
-                        <span className="text-sm text-zinc-200">Transfer #{id.toString()}</span>
-                        <span className="text-xs text-zinc-400">from: {d?.from} → to: {d?.to} | token: {String(d?.tokenId ?? "?")} | amount: {String(d?.amount ?? "?")} | date: {d ? new Date(Number(d.dateCreated) * 1000).toLocaleString() : "?"}</span>
+                ids
+                  .filter((i) => details[i.toString()]?.status === 0)
+                  .map((id) => {
+                    const d = details[id.toString()];
+                    return (
+                      <div
+                        key={id.toString()}
+                        className="surface-muted flex flex-col gap-3 md:flex-row md:items-center md:justify-between"
+                      >
+                        <div className="space-y-1 text-sm text-slate-600">
+                          <span className="font-medium text-slate-900">Transfer #{id.toString()}</span>
+                          <span className="block text-xs text-slate-500">
+                            de: {d?.from} → para: {d?.to} | token: {String(d?.tokenId ?? "?")} | cantidad: {String(d?.amount ?? "?")} |
+                            fecha: {d ? new Date(Number(d.dateCreated) * 1000).toLocaleString() : "?"}
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Button
+                            onClick={() => act(id, "accept")}
+                            className="bg-emerald-600 hover:bg-emerald-500"
+                          >
+                            {loadingId === id.toString() ? (
+                              <span className="inline-flex items-center gap-2">
+                                <Spinner className="text-white" /> Aceptar
+                              </span>
+                            ) : (
+                              "Aceptar"
+                            )}
+                          </Button>
+                          <Button
+                            onClick={() => act(id, "reject")}
+                            className="bg-rose-500 hover:bg-rose-400"
+                          >
+                            {loadingId === id.toString() ? (
+                              <span className="inline-flex items-center gap-2">
+                                <Spinner className="text-white" /> Rechazar
+                              </span>
+                            ) : (
+                              "Rechazar"
+                            )}
+                          </Button>
+                        </div>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <Button onClick={() => act(id, "accept")}>{loadingId === id.toString() ? <span className="inline-flex items-center gap-2"><Spinner /> Accept</span> : "Accept"}</Button>
-                        <Button onClick={() => act(id, "reject")}>{loadingId === id.toString() ? <span className="inline-flex items-center gap-2"><Spinner /> Reject</span> : "Reject"}</Button>
-                      </div>
-                    </div>
-                  );
-                })
+                    );
+                  })
               )}
             </div>
           </section>
-          <section>
-            <h2 className="mb-2 text-lg font-medium text-zinc-100">History</h2>
-            <div className="space-y-2">
-              {ids.filter((i) => [1,2].includes(details[i.toString()]?.status ?? -1)).length === 0 ? (
-                <p className="text-sm text-zinc-400">No completed or rejected transfers.</p>
+          <section className="surface space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-semibold text-slate-900">Historial</h2>
+              <Badge variant="gray">Actividad</Badge>
+            </div>
+            <div className="space-y-3">
+              {ids.filter((i) => [1, 2].includes(details[i.toString()]?.status ?? -1)).length === 0 ? (
+                <p className="text-sm text-slate-500">No hay transferencias completadas o rechazadas.</p>
               ) : (
-                ids.filter((i) => [1,2].includes(details[i.toString()]?.status ?? -1)).map((id) => {
-                  const d = details[id.toString()];
-                  const statusLabel = transferStatusLabel(d?.status ?? -1);
-                  return (
-                    <div key={id.toString()} className="flex items-center justify-between rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4 shadow">
-                      <div className="flex flex-col">
-                        <span className="text-sm text-zinc-200">Transfer #{id.toString()}</span>
-                        <span className="text-xs text-zinc-400">from: {d?.from} → to: {d?.to} | token: {String(d?.tokenId ?? "?")} | amount: {String(d?.amount ?? "?")} | date: {d ? new Date(Number(d.dateCreated) * 1000).toLocaleString() : "?"}</span>
-                        <span className="text-xs text-zinc-300">status: <Badge variant={transferStatusVariant(d?.status ?? -1)}>{statusLabel}</Badge></span>
+                ids
+                  .filter((i) => [1, 2].includes(details[i.toString()]?.status ?? -1))
+                  .map((id) => {
+                    const d = details[id.toString()];
+                    const statusLabel = transferStatusLabel(d?.status ?? -1);
+                    return (
+                      <div key={id.toString()} className="surface-muted space-y-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="text-sm font-medium text-slate-900">Transfer #{id.toString()}</span>
+                          <Badge variant={transferStatusVariant(d?.status ?? -1)}>{statusLabel}</Badge>
+                        </div>
+                        <p className="text-xs text-slate-500">
+                          de: {d?.from} → para: {d?.to} | token: {String(d?.tokenId ?? "?")} | cantidad: {String(d?.amount ?? "?")} |
+                          fecha: {d ? new Date(Number(d.dateCreated) * 1000).toLocaleString() : "?"}
+                        </p>
                       </div>
-                    </div>
-                  );
-                })
+                    );
+                  })
               )}
             </div>
           </section>
-          {msg && <p className="text-xs text-zinc-400">{msg}</p>}
+          {msg && <p className="text-xs text-slate-500">{msg}</p>}
         </div>
       )}
     </main>
