@@ -19,35 +19,52 @@ export default function Home() {
   const [role, setRole] = useState<string>("Producer");
   const [message, setMessage] = useState<string>("");
   return (
-    <main className="mx-auto max-w-6xl p-6 space-y-6">
-      <section className="rounded-2xl border border-zinc-700 bg-zinc-800 p-6 shadow-lg backdrop-blur">
-        <h1 className="text-2xl font-semibold text-zinc-100">Supply Chain Tracker</h1>
-        <p className="mt-1 text-sm text-zinc-400">Gestiona roles, tokens y transferencias con trazabilidad completa.</p>
-      </section>
-      <div className="rounded-2xl border border-zinc-700 bg-zinc-800 p-6 shadow-lg backdrop-blur">
-        <p className="text-sm text-gray-600">Connection</p>
-        {isConnected ? (
-          <div className="mt-2 flex items-center gap-3">
-            <span className="rounded-md bg-green-100 px-2 py-1 text-xs text-green-800">Connected</span>
-            <span className="text-sm">{account}</span>
-            <button onClick={disconnect} className="rounded-md border px-3 py-1 text-sm">Disconnect</button>
+    <main className="mx-auto max-w-6xl px-6 py-10 md:py-14 space-y-10">
+      <section className="rounded-3xl border border-zinc-800/60 bg-gradient-to-b from-zinc-900/70 to-zinc-900/40 p-8 md:p-12 shadow-lg">
+        <div className="grid items-center gap-10 md:grid-cols-2">
+          <div>
+            <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-zinc-100">Supply Chain Tracker</h1>
+            <p className="mt-4 text-base md:text-lg leading-relaxed text-zinc-400">Gestiona roles, tokens y transferencias con trazabilidad completa.</p>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              {isConnected ? (
+                <>
+                  <span className="rounded-full border border-green-600/40 bg-green-500/15 px-3 py-1 text-sm text-green-300">{account}</span>
+                  <Button onClick={disconnect} className="border-zinc-700 bg-zinc-800 text-zinc-100 hover:bg-zinc-700">Disconnect</Button>
+                </>
+              ) : (
+                <Button
+                  onClick={async () => {
+                    try {
+                      await connect();
+                      show("Wallet connected", "success");
+                    } catch (e) {
+                      show(extractErrorMessage(e), "error");
+                    }
+                  }}
+                  className="inline-flex items-center gap-2 border-zinc-700 bg-zinc-800 text-zinc-100 hover:bg-zinc-700"
+                >
+                  <Spinner /> Connect MetaMask
+                </Button>
+              )}
+            </div>
           </div>
-        ) : (
-            <button
-              onClick={async () => {
-                try {
-                  await connect();
-                  show("Wallet connected", "success");
-                } catch (e) {
-                  show(extractErrorMessage(e), "error");
-                }
-              }}
-              className="mt-2 inline-flex items-center gap-2 rounded-md border px-3 py-1 text-sm"
-            >
-              <Spinner /> Connect MetaMask
-            </button>
-        )}
-      </div>
+          <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6">
+            <p className="text-sm text-zinc-400">Registration status</p>
+            {!isConnected ? (
+              <p className="mt-2 text-sm">Connect your wallet to request a role.</p>
+            ) : (
+              <div className="mt-3 space-y-3">
+                {CONTRACT_CONFIG.address !== "0x0000000000000000000000000000000000000000" && account && (
+                  <UserStatusInline />
+                )}
+                {CONTRACT_CONFIG.address === "0x0000000000000000000000000000000000000000" && (
+                  <p className="text-xs text-amber-500">Contract address not configured. Set it in src/contracts/config.ts.</p>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
       <div className="rounded-2xl border border-zinc-700 bg-zinc-800 p-6 shadow-lg backdrop-blur">
         <p className="text-sm text-gray-600">Registration status</p>
         {!isConnected ? (
