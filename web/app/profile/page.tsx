@@ -27,25 +27,30 @@ export default function Page() {
   }, [isConnected, account, svc]);
 
   return (
-    <main className="mx-auto max-w-4xl p-6 space-y-6">
-      <h1 className="text-2xl font-semibold text-zinc-100">Profile</h1>
+    <main className="page-shell space-y-8">
+      <div className="space-y-2">
+        <h1 className="text-3xl font-bold text-slate-900">Perfil</h1>
+        <p className="text-sm text-slate-600">Consulta los detalles de tu conexión y estado en la red.</p>
+      </div>
       {!isConnected ? (
-        <p className="text-sm text-zinc-400">Conecta tu wallet.</p>
+        <p className="text-sm text-slate-500">Conecta tu wallet.</p>
       ) : (
-        <>
-          <section className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6 shadow">
-            <div className="text-sm text-zinc-400">Wallet</div>
-            <div className="mt-1 text-sm text-zinc-200">{account}</div>
-            <div className="text-xs text-zinc-400">Chain ID: {chainId ?? "-"}</div>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <section className="surface space-y-3">
+            <div className="text-sm font-medium text-slate-700">Wallet</div>
+            <div className="break-all text-sm text-slate-800">{account}</div>
+            <div className="text-xs text-slate-500">Chain ID: {chainId ?? "-"}</div>
           </section>
-          <section className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6 shadow">
-            <div className="text-sm text-zinc-400">Estado</div>
-            <div className="mt-2 flex items-center gap-2">
-              {status !== null && <StatusBadge status={status === 0 ? "pending" : status === 1 ? "approved" : status === 2 ? "rejected" : "canceled"} />}
+          <section className="surface space-y-3">
+            <div className="text-sm font-medium text-slate-700">Estado</div>
+            <div className="flex items-center gap-2">
+              {status !== null && (
+                <StatusBadge status={status === 0 ? "pending" : status === 1 ? "approved" : status === 2 ? "rejected" : "canceled"} />
+              )}
               {role && <RolePill role={role} />}
             </div>
           </section>
-        </>
+        </div>
       )}
     </main>
   );

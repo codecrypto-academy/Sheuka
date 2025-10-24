@@ -1,4 +1,4 @@
-export type BadgeVariant = "gray" | "green" | "red" | "yellow" | "blue";
+export type BadgeVariant = "gray" | "green" | "red" | "yellow" | "blue" | "indigo";
 
 export function transferStatusLabel(status: number): string {
   return status === 0 ? "Pending" : status === 1 ? "Accepted" : status === 2 ? "Rejected" : String(status);

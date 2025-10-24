@@ -44,35 +44,40 @@ export default function Page() {
   }, [isConnected, account, svc]);
 
   return (
-    <main className="mx-auto max-w-6xl p-6 space-y-6">
-      <h1 className="text-2xl font-semibold text-zinc-100">Dashboard</h1>
+    <main className="page-shell space-y-8">
+      <div className="space-y-2">
+        <h1 className="text-3xl font-bold text-slate-900">Dashboard</h1>
+        <p className="text-sm text-slate-600">Resumen rápido de tu actividad dentro de la red.</p>
+      </div>
       {!isConnected ? (
-        <p className="text-sm text-zinc-400">Conecta tu wallet para ver tu resumen.</p>
+        <p className="text-sm text-slate-500">Conecta tu wallet para ver tu resumen.</p>
       ) : (
         <>
           <section className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6 shadow">
-              <div className="text-sm text-zinc-400">Tus tokens</div>
-              <div className="mt-1 text-2xl font-semibold text-zinc-100">{tokensCount}</div>
+            <div className="surface space-y-2">
+              <div className="text-sm text-slate-500">Tus tokens</div>
+              <div className="text-3xl font-semibold text-slate-900">{tokensCount}</div>
             </div>
-            <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6 shadow">
-              <div className="text-sm text-zinc-400">Pendientes de aceptar</div>
-              <div className="mt-1 text-2xl font-semibold text-zinc-100">{pendingTransfers}</div>
+            <div className="surface space-y-2">
+              <div className="text-sm text-slate-500">Pendientes de aceptar</div>
+              <div className="text-3xl font-semibold text-slate-900">{pendingTransfers}</div>
             </div>
-            <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6 shadow">
-              <div className="text-sm text-zinc-400">Tu estado</div>
-              <div className="mt-1 flex items-center gap-2">
-                {status !== null && <StatusBadge status={status === 0 ? "pending" : status === 1 ? "approved" : status === 2 ? "rejected" : "canceled"} />}
+            <div className="surface space-y-2">
+              <div className="text-sm text-slate-500">Tu estado</div>
+              <div className="flex items-center gap-2">
+                {status !== null && (
+                  <StatusBadge status={status === 0 ? "pending" : status === 1 ? "approved" : status === 2 ? "rejected" : "canceled"} />
+                )}
                 {role && <RolePill role={role} />}
               </div>
             </div>
           </section>
-          <section className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6 shadow">
-            <div className="text-sm text-zinc-400">Siguientes pasos</div>
-            <ul className="mt-2 list-disc pl-5 text-sm text-zinc-300">
-              <li>Crear un token si tu rol lo permite</li>
-              <li>Revisar transferencias pendientes</li>
-              <li>Actualizar tu perfil</li>
+          <section className="surface space-y-3">
+            <div className="text-sm font-medium text-slate-700">Siguientes pasos</div>
+            <ul className="list-disc space-y-1 pl-5 text-sm text-slate-600">
+              <li>Crea un token si tu rol lo permite.</li>
+              <li>Revisa transferencias pendientes para mantener el flujo.</li>
+              <li>Actualiza tu perfil con la información más reciente.</li>
             </ul>
           </section>
         </>

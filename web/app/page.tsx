@@ -19,17 +19,30 @@ export default function Home() {
   const [role, setRole] = useState<string>("Producer");
   const [message, setMessage] = useState<string>("");
   return (
-    <main className="mx-auto max-w-6xl px-6 py-10 md:py-14 space-y-10">
-      <section className="rounded-3xl border border-zinc-800/60 bg-gradient-to-b from-zinc-900/70 to-zinc-900/40 p-8 md:p-12 shadow-lg">
+    <main className="page-shell space-y-12">
+      <section className="surface p-8 md:p-12">
         <div className="grid items-center gap-10 md:grid-cols-2">
-          <div>
-            <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-zinc-100">Supply Chain Tracker</h1>
-            <p className="mt-4 text-base md:text-lg leading-relaxed text-zinc-400">Gestiona roles, tokens y transferencias con trazabilidad completa.</p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+          <div className="space-y-6">
+            <div className="space-y-3">
+              <span className="inline-flex items-center rounded-full border border-indigo-200 bg-indigo-100 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-indigo-700">
+                Plataforma web3
+              </span>
+              <h1 className="text-4xl font-bold tracking-tight text-slate-900 md:text-5xl">
+                Supply Chain Tracker
+              </h1>
+              <p className="text-base leading-relaxed text-slate-600 md:text-lg">
+                Gestiona roles, tokens y transferencias con una experiencia moderna y consistente para todo tu equipo.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
               {isConnected ? (
                 <>
-                  <span className="rounded-full border border-green-600/40 bg-green-500/15 px-3 py-1 text-sm text-green-300">{account}</span>
-                  <Button onClick={disconnect} className="border-zinc-700 bg-zinc-800 text-zinc-100 hover:bg-zinc-700">Disconnect</Button>
+                  <span className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-100 px-3 py-1 text-sm text-emerald-700">
+                    {account}
+                  </span>
+                  <Button onClick={disconnect} className="bg-slate-900 text-white hover:bg-slate-800">
+                    Disconnect
+                  </Button>
                 </>
               ) : (
                 <Button
@@ -41,84 +54,93 @@ export default function Home() {
                       show(extractErrorMessage(e), "error");
                     }
                   }}
-                  className="inline-flex items-center gap-2 border-zinc-700 bg-zinc-800 text-zinc-100 hover:bg-zinc-700"
+                  className="inline-flex items-center gap-2"
                 >
-                  <Spinner /> Connect MetaMask
+                  <Spinner className="text-indigo-500" /> Connect MetaMask
                 </Button>
               )}
             </div>
           </div>
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6">
-            <p className="text-sm text-zinc-400">Registration status</p>
+          <div className="surface-muted space-y-4">
+            <div>
+              <p className="text-sm font-medium text-slate-800">Estado de registro</p>
+              <p className="muted">Consulta tu rol y estado actual en el contrato.</p>
+            </div>
             {!isConnected ? (
-              <p className="mt-2 text-sm">Connect your wallet to request a role.</p>
+              <p className="text-sm text-slate-500">Conecta tu wallet para solicitar un rol.</p>
             ) : (
-              <div className="mt-3 space-y-3">
-                {CONTRACT_CONFIG.address !== "0x0000000000000000000000000000000000000000" && account && (
-                  <UserStatusInline />
-                )}
+              <div className="space-y-3">
+                {CONTRACT_CONFIG.address !== "0x0000000000000000000000000000000000000000" && account && <UserStatusInline />}
                 {CONTRACT_CONFIG.address === "0x0000000000000000000000000000000000000000" && (
-                  <p className="text-xs text-amber-500">Contract address not configured. Set it in src/contracts/config.ts.</p>
+                  <p className="text-xs text-amber-600">Configura la dirección del contrato en src/contracts/config.ts.</p>
                 )}
               </div>
             )}
           </div>
         </div>
       </section>
-      <div className="rounded-2xl border border-zinc-700 bg-zinc-800 p-6 shadow-lg backdrop-blur">
-        <p className="text-sm text-gray-600">Registration status</p>
+      <section className="surface space-y-4">
+        <div>
+          <h2 className="text-xl font-semibold text-slate-900">Solicita tu rol</h2>
+          <p className="text-sm text-slate-600">Selecciona el rol deseado y envía la solicitud para su aprobación.</p>
+        </div>
         {!isConnected ? (
-          <p className="text-sm">Connect your wallet to request a role.</p>
+          <p className="text-sm text-slate-500">Conecta tu wallet para realizar solicitudes.</p>
         ) : (
-          <div className="mt-2 flex flex-col gap-2">
-            {/* Display current status if contract configured */}
-            {CONTRACT_CONFIG.address !== "0x0000000000000000000000000000000000000000" && account && (
-              <UserStatusInline />
-            )}
+          <div className="space-y-4">
+            {CONTRACT_CONFIG.address !== "0x0000000000000000000000000000000000000000" && account && <UserStatusInline />}
             {CONTRACT_CONFIG.address === "0x0000000000000000000000000000000000000000" ? (
-              <p className="text-xs text-amber-600">Contract address not configured. Set it in src/contracts/config.ts to enable role requests.</p>
+              <p className="text-xs text-amber-600">
+                Configura la dirección del contrato en src/contracts/config.ts para habilitar las solicitudes de rol.
+              </p>
             ) : (
-              <>
-                <div className="flex items-center gap-2">
-                  <label htmlFor="role" className="text-sm">Role</label>
-                  <Select id="role" value={role} onChange={(e) => setRole(e.target.value)}>
-                    <option>Producer</option>
-                    <option>Factory</option>
-                    <option>Retailer</option>
-                    <option>Consumer</option>
-                  </Select>
-                  <Button
-                    onClick={async () => {
-                      try {
-                        setMessage("Sending request...");
-                        const svc = new Web3Service(provider);
-                        await svc.requestUserRole(role);
-                        setMessage("Role request sent. Awaiting admin approval.");
-                        show("Role request sent", "success");
-                      } catch (err) {
-                        const msg = extractErrorMessage(err);
-                        setMessage(msg);
-                        show(msg, "error");
-                      }
-                    }}
-                  >
-                    Request role
-                  </Button>
-                </div>
-                {message && <p className="text-xs text-gray-600">{message}</p>}
-              </>
+              <div className="flex flex-wrap items-center gap-3">
+                <label htmlFor="role" className="text-sm text-slate-600">
+                  Rol
+                </label>
+                <Select id="role" value={role} onChange={(e) => setRole(e.target.value)} className="w-48">
+                  <option>Producer</option>
+                  <option>Factory</option>
+                  <option>Retailer</option>
+                  <option>Consumer</option>
+                </Select>
+                <Button
+                  onClick={async () => {
+                    try {
+                      setMessage("Enviando solicitud...");
+                      const svc = new Web3Service(provider);
+                      await svc.requestUserRole(role);
+                      setMessage("Solicitud enviada. Espera la aprobación del administrador.");
+                      show("Role request sent", "success");
+                    } catch (err) {
+                      const msg = extractErrorMessage(err);
+                      setMessage(msg);
+                      show(msg, "error");
+                    }
+                  }}
+                >
+                  Solicitar rol
+                </Button>
+              </div>
             )}
+            {message && <p className="text-xs text-slate-500">{message}</p>}
           </div>
         )}
-      </div>
+      </section>
       <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <Link href="/tokens" className="rounded-2xl border border-zinc-700 bg-zinc-800 p-6 shadow hover:border-zinc-600 transition">
-          <h3 className="text-zinc-100 font-medium">Tokens</h3>
-          <p className="text-sm text-zinc-400">Crea y gestiona tus tokens</p>
+        <Link
+          href="/tokens"
+          className="surface flex flex-col gap-2 transition hover:border-indigo-200 hover:bg-indigo-50"
+        >
+          <h3 className="text-base font-semibold text-slate-900">Tokens</h3>
+          <p className="text-sm text-slate-600">Crea y gestiona los activos que representan tu inventario.</p>
         </Link>
-        <Link href="/transfers" className="rounded-2xl border border-zinc-700 bg-zinc-800 p-6 shadow hover:border-zinc-600 transition">
-          <h3 className="text-zinc-100 font-medium">Transferencias</h3>
-          <p className="text-sm text-zinc-400">Acepta o rechaza pendientes</p>
+        <Link
+          href="/transfers"
+          className="surface flex flex-col gap-2 transition hover:border-indigo-200 hover:bg-indigo-50"
+        >
+          <h3 className="text-base font-semibold text-slate-900">Transferencias</h3>
+          <p className="text-sm text-slate-600">Acepta, rechaza y sigue el estado de tus transferencias.</p>
         </Link>
       </section>
     </main>
@@ -150,7 +172,7 @@ function UserStatusInline() {
     <div className="flex items-center gap-2 text-sm">
       <span>Current:</span>
       <Badge variant={userStatusVariant(status)}>{userStatusLabel(status)}</Badge>
-      {role && <span className="text-xs text-gray-600">({role})</span>}
+      {role && <span className="text-xs text-slate-500">({role})</span>}
     </div>
   );
 }

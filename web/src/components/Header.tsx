@@ -2,33 +2,49 @@
 
 import Link from "next/link";
 import { useWallet } from "@/src/hooks/useWallet";
+import { Button } from "@/src/components/ui/button";
 
 export default function Header() {
   const { account, isConnected, connect, disconnect } = useWallet();
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-zinc-800 bg-zinc-900/60 backdrop-blur">
-      <div className="mx-auto max-w-6xl px-4 py-3 flex items-center justify-between">
-        <Link href="/" className="font-semibold tracking-tight text-zinc-100">
+    <header className="sticky top-0 z-40 w-full border-b border-slate-200/70 bg-white/85 backdrop-blur">
+      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+        <Link href="/" className="text-lg font-semibold tracking-tight text-slate-900">
           Supply Chain Tracker
         </Link>
-        <nav className="flex items-center gap-4 text-sm text-zinc-300">
-          <Link href="/">Home</Link>
-          <Link href="/dashboard">Dashboard</Link>
-          <Link href="/tokens">Tokens</Link>
-          <Link href="/transfers">Transfers</Link>
-          <Link href="/admin">Admin</Link>
-          <Link href="/profile">Profile</Link>
+        <nav className="hidden items-center gap-4 text-sm text-slate-600 sm:flex">
+          <Link className="transition-colors hover:text-slate-900" href="/">
+            Home
+          </Link>
+          <Link className="transition-colors hover:text-slate-900" href="/dashboard">
+            Dashboard
+          </Link>
+          <Link className="transition-colors hover:text-slate-900" href="/tokens">
+            Tokens
+          </Link>
+          <Link className="transition-colors hover:text-slate-900" href="/transfers">
+            Transfers
+          </Link>
+          <Link className="transition-colors hover:text-slate-900" href="/admin">
+            Admin
+          </Link>
+          <Link className="transition-colors hover:text-slate-900" href="/profile">
+            Profile
+          </Link>
         </nav>
         <div className="flex items-center gap-2">
           {isConnected ? (
-            <button onClick={disconnect} className="rounded-md border border-zinc-700 bg-zinc-800 px-3 py-1 text-sm text-zinc-100">
+            <Button
+              className="border border-slate-200 bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-200"
+              onClick={disconnect}
+            >
               {account?.slice(0, 6)}…{account?.slice(-4)}
-            </button>
+            </Button>
           ) : (
-            <button onClick={() => void connect()} className="rounded-md border border-zinc-700 bg-zinc-800 px-3 py-1 text-sm text-zinc-100">
+            <Button onClick={() => void connect()} className="px-3 py-1 text-xs font-medium">
               Connect
-            </button>
+            </Button>
           )}
         </div>
       </div>
