@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useWallet } from "@/src/hooks/useWallet";
-import { Web3Service } from "@/src/lib/web3";
+import { Web3Service, type UserInfo } from "@/src/lib/web3";
 import { CONTRACT_CONFIG } from "@/src/contracts/config";
 import { Button } from "@/src/components/ui/button";
 import { Select } from "@/src/components/ui/select";
@@ -13,11 +13,129 @@ import { useToast } from "@/src/components/ui/toast";
 import { Spinner } from "@/src/components/ui/spinner";
 import { extractErrorMessage } from "@/src/lib/errors";
 
+function normalizeStatus(n: number | null): number | null {
+  if (n === null) return null;
+  return n >= 0 && n <= 3 ? n : null;
+}
+
 export default function Home() {
   const { isConnected, account, connect, disconnect, provider } = useWallet();
   const { show } = useToast();
   const [role, setRole] = useState<string>("Producer");
   const [message, setMessage] = useState<string>("");
+  const [userInfo, setUserInfo] = useState<UserInfo | null>(null);
+  const [loadingInfo, setLoadingInfo] = useState(false);
+  const [pendingAddrs, setPendingAddrs] = useState<string[]>([]);
+  const [pendingUsers, setPendingUsers] = useState<UserInfo[]>([]);
+  const [loadingPending, setLoadingPending] = useState(false);
+  const [requestedRole, setRequestedRole] = useState<string | null>(null);
+
+  const isAdmin = !!account && account.toLowerCase() === CONTRACT_CONFIG.adminAddress.toLowerCase();
+
+  const refreshUserInfo = async () => {
+    if (!account || CONTRACT_CONFIG.address === "0x0000000000000000000000000000000000000000") {
+      setUserInfo(null);
+      return;
+    }
+    try {
+      setLoadingInfo(true);
+      const svc = new Web3Service(provider);
+      const info = await svc.getUserInfo(account);
+      setUserInfo(info);
+      // Fallback: if not registered (id==0) try to infer Pending from latest events
+      if (!info || info.id === 0n || !info.userAddress || info.userAddress === "0x0000000000000000000000000000000000000000") {
+        try {
+          const last = await svc.getLastUserStatusChange(account);
+          if (last && Number(last.status) === 0) {
+            const logs = await svc.getRecentRoleRequests(4000);
+            const myLast = logs.filter((l) => l.user.toLowerCase() === account.toLowerCase()).pop();
+            if (myLast) setRequestedRole(myLast.role);
+          }
+        } catch {
+          // ignore fallback errors
+        }
+      }
+    } catch {
+      setUserInfo(null);
+    } finally {
+      setLoadingInfo(false);
+    }
+  };
+
+  useEffect(() => {
+    void refreshUserInfo();
+    setRequestedRole(null);
+  }, [account, provider]);
+
+  useEffect(() => {
+    if (!provider || CONTRACT_CONFIG.address === "0x0000000000000000000000000000000000000000") return;
+    let c: any;
+    (async () => {
+      try {
+        const { ethers } = await import("ethers");
+        const signer = await provider.getSigner();
+        c = new ethers.Contract(CONTRACT_CONFIG.address, CONTRACT_CONFIG.abi, signer);
+        const onRoleReq = (user: string, roleReq: string) => {
+          if (account && user && user.toLowerCase() === account.toLowerCase()) {
+            setRequestedRole(roleReq || "");
+            void refreshUserInfo();
+          }
+        };
+        const onStatus = (user: string) => {
+          if (account && user && user.toLowerCase() === account.toLowerCase()) {
+            void refreshUserInfo();
+          }
+        };
+        c.on("UserRoleRequested", onRoleReq);
+        c.on("UserStatusChanged", onStatus);
+      } catch {}
+    })();
+    return () => {
+      try {
+        c?.removeAllListeners?.("UserRoleRequested");
+        c?.removeAllListeners?.("UserStatusChanged");
+      } catch {}
+    };
+  }, [provider, account]);
+
+  useEffect(() => {
+    const loadPending = async () => {
+      if (!isAdmin || !provider) {
+        setPendingAddrs([]);
+        setPendingUsers([]);
+        return;
+      }
+      try {
+        setLoadingPending(true);
+        const svc = new Web3Service(provider);
+        const addrs = await svc.getPendingUsers();
+        setPendingAddrs(addrs);
+        const infos: UserInfo[] = [];
+        for (const a of addrs) {
+          try {
+            const info = await svc.getUserInfo(a);
+            infos.push(info);
+          } catch {}
+        }
+        setPendingUsers(infos);
+      } catch (e) {
+        show(extractErrorMessage(e), "error");
+      } finally {
+        setLoadingPending(false);
+      }
+    };
+    void loadPending();
+  }, [isAdmin, provider]);
+
+  const status = normalizeStatus(userInfo ? Number(userInfo.status) : null);
+  const hasRegistration = !!userInfo && userInfo.userAddress && userInfo.userAddress !== "0x0000000000000000000000000000000000000000";
+  const isPending = status === 0;
+  const isApproved = status === 1;
+  const isRejected = status === 2;
+  const isCanceled = status === 3;
+
+  const canRequest = !hasRegistration || isRejected || isCanceled;
+
   return (
     <main className="page-shell space-y-12">
       <section className="surface p-8 md:p-12">
@@ -68,11 +186,29 @@ export default function Home() {
             </div>
             {!isConnected ? (
               <p className="text-sm text-slate-500">Conecta tu wallet para solicitar un rol.</p>
+            ) : CONTRACT_CONFIG.address === "0x0000000000000000000000000000000000000000" ? (
+              <p className="text-xs text-amber-600">Configura la dirección del contrato en src/contracts/config.ts.</p>
+            ) : loadingInfo ? (
+              <p className="text-sm text-slate-500">Cargando...</p>
+            ) : isPending || requestedRole ? (
+              <div className="flex items-center gap-2 text-sm">
+                <span>Estado:</span>
+                <Badge variant={userStatusVariant(0)}>Pending</Badge>
+                {(userInfo?.role || requestedRole) && (
+                  <span className="text-xs text-slate-500">Solicitud: {userInfo?.role || requestedRole}</span>
+                )}
+              </div>
+            ) : !hasRegistration ? (
+              <div className="flex items-center gap-2 text-sm">
+                <span>No tienes un rol asignado aún.</span>
+                <Badge variant="gray">Sin registro</Badge>
+              </div>
             ) : (
-              <div className="space-y-3">
-                {CONTRACT_CONFIG.address !== "0x0000000000000000000000000000000000000000" && account && <UserStatusInline />}
-                {CONTRACT_CONFIG.address === "0x0000000000000000000000000000000000000000" && (
-                  <p className="text-xs text-amber-600">Configura la dirección del contrato en src/contracts/config.ts.</p>
+              <div className="flex items-center gap-2 text-sm">
+                <span>Estado:</span>
+                <Badge variant={userStatusVariant(status ?? 0)}>{userStatusLabel(status ?? 0)}</Badge>
+                {isApproved && userInfo?.role && (
+                  <span className="text-xs text-slate-500">({userInfo.role})</span>
                 )}
               </div>
             )}
@@ -86,43 +222,56 @@ export default function Home() {
         </div>
         {!isConnected ? (
           <p className="text-sm text-slate-500">Conecta tu wallet para realizar solicitudes.</p>
+        ) : CONTRACT_CONFIG.address === "0x0000000000000000000000000000000000000000" ? (
+          <p className="text-xs text-amber-600">
+            Configura la dirección del contrato en src/contracts/config.ts para habilitar las solicitudes de rol.
+          </p>
+        ) : isPending || requestedRole ? (
+          <div className="text-sm text-slate-600">Ya has enviado una solicitud para el rol <span className="font-medium">{userInfo?.role || requestedRole}</span>. Espera la aprobación del administrador.</div>
+        ) : isApproved ? (
+          <div className="text-sm text-slate-600">Tu rol actual es <span className="font-medium">{userInfo?.role}</span>.</div>
         ) : (
           <div className="space-y-4">
-            {CONTRACT_CONFIG.address !== "0x0000000000000000000000000000000000000000" && account && <UserStatusInline />}
-            {CONTRACT_CONFIG.address === "0x0000000000000000000000000000000000000000" ? (
-              <p className="text-xs text-amber-600">
-                Configura la dirección del contrato en src/contracts/config.ts para habilitar las solicitudes de rol.
-              </p>
-            ) : (
-              <div className="flex flex-wrap items-center gap-3">
-                <label htmlFor="role" className="text-sm text-slate-600">
-                  Rol
-                </label>
-                <Select id="role" value={role} onChange={(e) => setRole(e.target.value)} className="w-48">
-                  <option>Producer</option>
-                  <option>Factory</option>
-                  <option>Retailer</option>
-                  <option>Consumer</option>
-                </Select>
-                <Button
-                  onClick={async () => {
-                    try {
-                      setMessage("Enviando solicitud...");
-                      const svc = new Web3Service(provider);
-                      await svc.requestUserRole(role);
-                      setMessage("Solicitud enviada. Espera la aprobación del administrador.");
-                      show("Role request sent", "success");
-                    } catch (err) {
-                      const msg = extractErrorMessage(err);
-                      setMessage(msg);
-                      show(msg, "error");
+            <div className="flex flex-wrap items-center gap-3">
+              <label htmlFor="role" className="text-sm text-slate-600">
+                Rol
+              </label>
+              <Select id="role" value={role} onChange={(e) => setRole(e.target.value)} className="w-48">
+                <option>Producer</option>
+                <option>Factory</option>
+                <option>Retailer</option>
+                <option>Consumer</option>
+              </Select>
+              <Button
+                onClick={async () => {
+                  try {
+                    setMessage("Enviando solicitud...");
+                    const svc = new Web3Service(provider);
+                    await svc.requestUserRole(role);
+                    setRequestedRole(role);
+                    setMessage("Solicitud enviada. Espera la aprobación del administrador.");
+                    // Poll user info after sending to reflect Pending
+                    let info: UserInfo | null = null;
+                    for (let i = 0; i < 5; i++) {
+                      try {
+                        info = await new Web3Service(provider).getUserInfo(account!);
+                        if (info && Number(info.status) === 0) break;
+                      } catch {}
+                      await new Promise((res) => setTimeout(res, 400));
                     }
-                  }}
-                >
-                  Solicitar rol
-                </Button>
-              </div>
-            )}
+                    if (info) setUserInfo(info);
+                    show("Role request sent", "success");
+                  } catch (err) {
+                    const msg = extractErrorMessage(err);
+                    setMessage(msg);
+                    show(msg, "error");
+                  }
+                }}
+                disabled={false /* allow request when not registered or rejected/canceled handled below */}
+              >
+                Solicitar rol
+              </Button>
+            </div>
             {message && <p className="text-xs text-slate-500">{message}</p>}
           </div>
         )}
@@ -144,35 +293,5 @@ export default function Home() {
         </Link>
       </section>
     </main>
-  );
-}
-
-function UserStatusInline() {
-  const { account, provider } = useWallet();
-  const [status, setStatus] = useState<number | null>(null);
-  const [role, setRole] = useState<string>("");
-
-  useEffect(() => {
-    const run = async () => {
-      if (!account) return;
-      try {
-        const svc = new Web3Service(provider);
-        const info = await svc.getUserInfo(account);
-        setStatus(info.status);
-        setRole(info.role);
-      } catch {
-        // ignore
-      }
-    };
-    void run();
-  }, [account, provider]);
-
-  if (!account || status === null) return null;
-  return (
-    <div className="flex items-center gap-2 text-sm">
-      <span>Current:</span>
-      <Badge variant={userStatusVariant(status)}>{userStatusLabel(status)}</Badge>
-      {role && <span className="text-xs text-slate-500">({role})</span>}
-    </div>
   );
 }

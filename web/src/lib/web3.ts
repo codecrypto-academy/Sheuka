@@ -32,6 +32,19 @@ export class Web3Service {
     };
   }
 
+  async isAdmin(address: string): Promise<boolean> {
+    const c = this.getContract();
+    return await c.isAdmin(address);
+  }
+
+  async getPendingUsers(): Promise<string[]> {
+    if (!this.provider) throw new Error("No provider");
+    const signer = await this.provider.getSigner();
+    const c = new ethers.Contract(CONTRACT_CONFIG.address, CONTRACT_CONFIG.abi, signer);
+    const addrs: string[] = await c.getPendingUsers();
+    return addrs;
+  }
+
   async requestUserRole(role: string): Promise<void> {
     if (!this.provider) throw new Error("No provider");
     const signer = await this.provider.getSigner();
@@ -40,12 +53,13 @@ export class Web3Service {
     await tx.wait?.();
   }
 
-  async changeStatusUser(userAddress: string, status: number): Promise<void> {
+  async changeStatusUser(userAddress: string, status: number) {
     if (!this.provider) throw new Error("No provider");
     const signer = await this.provider.getSigner();
     const c = new ethers.Contract(CONTRACT_CONFIG.address, CONTRACT_CONFIG.abi, signer);
     const tx = await c.changeStatusUser(userAddress, status);
-    await tx.wait?.();
+    const receipt = await tx.wait?.();
+    return receipt ?? null;
   }
 
   async createToken(name: string, totalSupply: number, features: string, parentId: number): Promise<void> {
@@ -106,5 +120,62 @@ export class Web3Service {
     const c = this.getContract();
     const ids: bigint[] = await c.getUserTokens(address);
     return ids;
+  }
+
+  // Events helpers
+  async getRecentRoleRequests(lastNBlocks: number = 5000) {
+    if (!this.provider) throw new Error("No provider");
+    const toBlock = await this.provider.getBlockNumber();
+    const fromBlock = Math.max(0, toBlock - lastNBlocks);
+
+    const iface = new ethers.Interface([
+      "event UserRoleRequested(address indexed user, string role)"
+    ]);
+    const topic0 = ethers.id("UserRoleRequested(address,string)");
+
+    const logs = await this.provider.getLogs({
+      address: CONTRACT_CONFIG.address,
+      fromBlock,
+      toBlock,
+      topics: [topic0]
+    });
+
+    const items = logs.map((log) => {
+      const parsed = iface.parseLog(log);
+      if (!parsed) return null;
+      const user = parsed.args[0] as string;
+      const role = parsed.args[1] as string;
+      return {
+        user,
+        role,
+        txHash: log.transactionHash,
+        blockNumber: Number(log.blockNumber)
+      };
+    }).filter((x): x is { user: string; role: string; txHash: string; blockNumber: number } => Boolean(x));
+
+    return items;
+  }
+
+  async getLastUserStatusChange(user: string, lastNBlocks: number = 5000) {
+    if (!this.provider) throw new Error("No provider");
+    const toBlock = await this.provider.getBlockNumber();
+    const fromBlock = Math.max(0, toBlock - lastNBlocks);
+    const iface = new ethers.Interface([
+      "event UserStatusChanged(address indexed user, uint8 status)"
+    ]);
+    const topic0 = ethers.id("UserStatusChanged(address,uint8)");
+    const userTopic = ethers.zeroPadValue(user, 32); // indexed address topic
+    const logs = await this.provider.getLogs({
+      address: CONTRACT_CONFIG.address,
+      fromBlock,
+      toBlock,
+      topics: [topic0, userTopic]
+    });
+    if (logs.length === 0) return null;
+    const last = logs[logs.length - 1];
+    const parsed = iface.parseLog(last);
+    if (!parsed) return null;
+    const status = Number(parsed.args[1]);
+    return { status, blockNumber: Number(last.blockNumber), txHash: last.transactionHash };
   }
 }

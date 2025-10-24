@@ -60,6 +60,29 @@ contract SupplyChainTest {
         _assertEq(tr.amount, 3, "tr amount");
     }
 
+    function testGetUserInfo_DefaultNotRegistered() public {
+        // Query an address with no registration
+        address unknown = address(0x123456);
+        SupplyChain.User memory u = sc.getUserInfo(unknown);
+        require(u.id == 0, "default id 0");
+        _assertEq(u.userAddress, address(0), "default address 0");
+        _assertEq(u.role, "", "default empty role");
+        require(u.status == SupplyChain.UserStatus.Rejected, "default status Rejected");
+    }
+
+    function testGetUserInfo_AfterRequestAndApprove() public {
+        sc.requestUserRole("Producer");
+        SupplyChain.User memory u1 = sc.getUserInfo(address(this));
+        require(u1.id != 0, "id assigned");
+        _assertEq(u1.userAddress, address(this), "user address set");
+        _assertEq(u1.role, "Producer", "role set");
+        require(u1.status == SupplyChain.UserStatus.Pending, "status pending");
+
+        sc.changeStatusUser(address(this), SupplyChain.UserStatus.Approved);
+        SupplyChain.User memory u2 = sc.getUserInfo(address(this));
+        require(u2.status == SupplyChain.UserStatus.Approved, "status approved");
+    }
+
     function testRejectNonExistentTransfer() public {
         vm.expectRevert(bytes("Transfer not found"));
         sc.rejectTransfer(999);
@@ -129,6 +152,74 @@ contract SupplyChainTest {
         sc.rejectTransfer(1);
         uint256 balAfter = sc.getTokenBalance(1, address(this));
         _assertEq(balAfter, balBefore + 10, "balance restore on reject");
+    }
+
+    function testRequestRoleCreatesUserWithPendingAndRole() public {
+        // Expect events
+        vm.expectEmit(true, false, false, true);
+        emit SupplyChain.UserRoleRequested(address(this), "Producer");
+        vm.expectEmit(true, false, false, true);
+        emit SupplyChain.UserStatusChanged(address(this), SupplyChain.UserStatus.Pending);
+        sc.requestUserRole("Producer");
+
+        SupplyChain.User memory u = sc.getUserInfo(address(this));
+        require(u.id != 0, "user id assigned");
+        _assertEq(u.userAddress, address(this), "user address set");
+        _assertEq(u.role, "Producer", "role set");
+        require(u.status == SupplyChain.UserStatus.Pending, "status pending");
+    }
+
+    function testChangeStatusUserUpdatesStatus() public {
+        sc.requestUserRole("Producer");
+        // Approve
+        sc.changeStatusUser(address(this), SupplyChain.UserStatus.Approved);
+        SupplyChain.User memory u1 = sc.getUserInfo(address(this));
+        require(u1.status == SupplyChain.UserStatus.Approved, "status approved");
+        // Reject
+        sc.changeStatusUser(address(this), SupplyChain.UserStatus.Rejected);
+        SupplyChain.User memory u2 = sc.getUserInfo(address(this));
+        require(u2.status == SupplyChain.UserStatus.Rejected, "status rejected");
+        // Cancel
+        sc.changeStatusUser(address(this), SupplyChain.UserStatus.Canceled);
+        SupplyChain.User memory u3 = sc.getUserInfo(address(this));
+        require(u3.status == SupplyChain.UserStatus.Canceled, "status canceled");
+    }
+
+    function testReRequestRoleResetsToPendingAndUpdatesRole() public {
+        sc.requestUserRole("Producer");
+        sc.changeStatusUser(address(this), SupplyChain.UserStatus.Rejected);
+
+        // Re-request as Factory should set role and pending again
+        vm.expectEmit(true, false, false, true);
+        emit SupplyChain.UserRoleRequested(address(this), "Factory");
+        vm.expectEmit(true, false, false, true);
+        emit SupplyChain.UserStatusChanged(address(this), SupplyChain.UserStatus.Pending);
+        sc.requestUserRole("Factory");
+
+        SupplyChain.User memory u = sc.getUserInfo(address(this));
+        _assertEq(u.role, "Factory", "role updated");
+        require(u.status == SupplyChain.UserStatus.Pending, "status pending again");
+    }
+
+    function testGetPendingUsersAdminOnlyAndLists() public {
+        // two users: this and recipient
+        sc.requestUserRole("Producer");
+        vm.prank(recipient);
+        sc.requestUserRole("Factory");
+
+        // both pending initially
+        address[] memory pending = sc.getPendingUsers();
+        require(pending.length == 2, "two pending");
+
+        // approve one
+        sc.changeStatusUser(address(this), SupplyChain.UserStatus.Approved);
+        address[] memory pending2 = sc.getPendingUsers();
+        require(pending2.length == 1, "one pending after approve");
+
+        // non-admin cannot call
+        vm.prank(recipient);
+        vm.expectRevert(bytes("Only admin"));
+        sc.getPendingUsers();
     }
 }
 

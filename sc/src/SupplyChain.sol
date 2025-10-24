@@ -103,6 +103,25 @@ contract SupplyChain {
         return userAddress == admin;
     }
 
+    function getPendingUsers() public view returns (address[] memory) {
+        require(msg.sender == admin, "Only admin");
+        uint256 total = nextUserId - 1;
+        uint256 count = 0;
+        for (uint256 i = 1; i <= total; i++) {
+            if (users[i].status == UserStatus.Pending) {
+                count++;
+            }
+        }
+        address[] memory addrs = new address[](count);
+        uint256 idx = 0;
+        for (uint256 i = 1; i <= total; i++) {
+            if (users[i].status == UserStatus.Pending) {
+                addrs[idx++] = users[i].userAddress;
+            }
+        }
+        return addrs;
+    }
+
     function createToken(string memory name, uint256 totalSupply, string memory features, uint256 parentId) public {
         uint256 uid = addressToUserId[msg.sender];
         require(uid != 0 && users[uid].status == UserStatus.Approved, "Not approved");

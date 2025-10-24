@@ -2,6 +2,25 @@ export const CONTRACT_CONFIG = {
   address: "0x5FbDB2315678afecb367f032d93F642f64180aa3",
   adminAddress: "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
   abi: [
+    // events
+    {
+      anonymous: false,
+      inputs: [
+        { indexed: true, internalType: "address", name: "user", type: "address" },
+        { indexed: false, internalType: "string", name: "role", type: "string" }
+      ],
+      name: "UserRoleRequested",
+      type: "event"
+    },
+    {
+      anonymous: false,
+      inputs: [
+        { indexed: true, internalType: "address", name: "user", type: "address" },
+        { indexed: false, internalType: "uint8", name: "status", type: "uint8" }
+      ],
+      name: "UserStatusChanged",
+      type: "event"
+    },
     // getUserInfo(address) returns (uint256 id,address userAddress,string role,uint8 status)
     {
       inputs: [{ internalType: "address", name: "userAddress", type: "address" }],
@@ -12,6 +31,22 @@ export const CONTRACT_CONFIG = {
         { internalType: "string", name: "role", type: "string" },
         { internalType: "uint8", name: "status", type: "uint8" }
       ],
+      stateMutability: "view",
+      type: "function"
+    },
+    // isAdmin(address) returns (bool)
+    {
+      inputs: [{ internalType: "address", name: "userAddress", type: "address" }],
+      name: "isAdmin",
+      outputs: [{ internalType: "bool", name: "", type: "bool" }],
+      stateMutability: "view",
+      type: "function"
+    },
+    // getPendingUsers() returns address[]
+    {
+      inputs: [],
+      name: "getPendingUsers",
+      outputs: [{ internalType: "address[]", name: "", type: "address[]" }],
       stateMutability: "view",
       type: "function"
     },

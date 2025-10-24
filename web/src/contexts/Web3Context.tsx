@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useMemo, useState, useCallback } from "react";
+import React, { createContext, useContext, useEffect, useMemo, useState, useCallback, useRef } from "react";
 import { ethers } from "ethers";
 
 type Web3State = {
@@ -29,6 +29,7 @@ export function Web3Provider({ children }: { children: React.ReactNode }) {
   const [account, setAccount] = useState<string | null>(null);
   const [chainId, setChainId] = useState<number | null>(null);
   const [provider, setProvider] = useState<ethers.BrowserProvider | null>(null);
+  const prevAccount = useRef<string | null>(null);
 
   const disconnect = useCallback(() => {
     setProvider(null);
@@ -51,6 +52,7 @@ export function Web3Provider({ children }: { children: React.ReactNode }) {
     setAccount(addr);
     setChainId(Number(network.chainId));
     window.localStorage.setItem("web3.account", addr);
+    prevAccount.current = addr;
   }, []);
 
   useEffect(() => {
@@ -65,8 +67,25 @@ export function Web3Provider({ children }: { children: React.ReactNode }) {
     if (eth && eth.on) {
       const onAccountsChanged = (...args: unknown[]) => {
         const list = (args && (args[0] as string[])) || [];
-        setAccount(list && list.length ? ethers.getAddress(list[0]) : null);
-        if (!list || list.length === 0) disconnect();
+        const next = list && list.length ? ethers.getAddress(list[0]) : null;
+        if (!next) {
+          disconnect();
+          prevAccount.current = null;
+          return;
+        }
+        // Update state and storage
+        setAccount(next);
+        window.localStorage.setItem("web3.account", next);
+        // Reload app when actual account changes to ensure clean state across pages
+        const before = prevAccount.current;
+        prevAccount.current = next;
+        if (before && before !== next) {
+          try {
+            window.location.reload();
+          } catch {
+            // noop
+          }
+        }
       };
       const onChainChanged = (...args: unknown[]) => {
         const cid = args ? args[0] : undefined;
