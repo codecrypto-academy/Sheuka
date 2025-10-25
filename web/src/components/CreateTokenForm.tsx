@@ -5,6 +5,7 @@ import { useWallet } from "@/src/hooks/useWallet";
 import { Web3Service, type UserInfo } from "@/src/lib/web3";
 import { CONTRACT_CONFIG } from "@/src/contracts/config";
 import { Button } from "@/src/components/ui/button";
+import { Select } from "@/src/components/ui/select";
 import { useToast } from "@/src/components/ui/toast";
 import { Spinner } from "@/src/components/ui/spinner";
 import { extractErrorMessage } from "@/src/lib/errors";
@@ -22,6 +23,7 @@ export function CreateTokenForm({ onSuccess }: CreateTokenFormProps) {
   const [parentId, setParentId] = useState<string>("0");
   const [loading, setLoading] = useState(false);
   const [userRole, setUserRole] = useState<string>("");
+  const [parentTokens, setParentTokens] = useState<Array<{ id: string; name: string }>>([]);
   const { show } = useToast();
 
   useEffect(() => {
@@ -39,6 +41,33 @@ export function CreateTokenForm({ onSuccess }: CreateTokenFormProps) {
   }, [provider, account]);
 
   const isProducer = userRole.toLowerCase() === "producer";
+
+  useEffect(() => {
+    const loadParentTokens = async () => {
+      if (!provider || !account) return;
+      if (isProducer) return; // producers don't need parent tokens
+      try {
+        const svc = new Web3Service(provider);
+        const ids = await svc.getUserTokens(account);
+        const options: Array<{ id: string; name: string }> = [];
+        for (const tid of ids) {
+          try {
+            const tokenInfo = await svc.getToken(Number(tid));
+            const creator = (tokenInfo as any).creator as string;
+            if (creator && creator.toLowerCase() === account.toLowerCase()) continue; // exclude tokens created by user
+            const name = (tokenInfo as any).name || `Token #${tid.toString()}`;
+            options.push({ id: tid.toString(), name: `${name} (#${tid.toString()})` });
+          } catch {
+            // ignore token fetch errors
+          }
+        }
+        setParentTokens(options);
+      } catch {
+        setParentTokens([]);
+      }
+    };
+    void loadParentTokens();
+  }, [provider, account, isProducer]);
 
   const create = async () => {
     // Validaciones
@@ -153,18 +182,19 @@ export function CreateTokenForm({ onSuccess }: CreateTokenFormProps) {
 
       {!isProducer && (
         <div className="space-y-2">
-          <Label htmlFor="token-parent">Parent ID</Label>
-          <input
+          <Label htmlFor="token-parent">Parent Token</Label>
+          <Select
             id="token-parent"
-            type="number"
-            min="0"
-            step="1"
             value={parentId}
             onChange={(e) => setParentId(e.target.value)}
-            placeholder="0"
-            className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-          />
-          <p className="text-xs text-slate-500">ID del token padre (0 si no tiene padre)</p>
+            className="w-full"
+          >
+            <option value="0">No tiene padre</option>
+            {parentTokens.map((t) => (
+              <option key={t.id} value={t.id}>{t.name}</option>
+            ))}
+          </Select>
+          <p className="text-xs text-slate-500">Selecciona el token padre (opcional)</p>
         </div>
       )}
 

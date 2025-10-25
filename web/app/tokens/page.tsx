@@ -18,6 +18,7 @@ type TokenData = {
   balance: bigint;
   totalSupply: bigint;
   parentId: bigint;
+  parentName?: string;
 };
 
 export default function Page() {
@@ -41,12 +42,23 @@ export default function Page() {
         try {
           const tokenInfo = await svc.getToken(Number(tid));
           const balance = await svc.getTokenBalance(Number(tid), account);
+          let parentName: string | undefined = undefined;
+          const pId = tokenInfo.parentId as bigint;
+          if (pId && pId !== BigInt(0)) {
+            try {
+              const parentInfo = await svc.getToken(Number(pId));
+              parentName = (parentInfo as any).name as string;
+            } catch {
+              parentName = undefined;
+            }
+          }
           tokenData.push({
             id: tid,
             name: tokenInfo.name || `Token #${tid.toString()}`,
             balance,
             totalSupply: tokenInfo.totalSupply,
             parentId: tokenInfo.parentId,
+            parentName,
           });
         } catch {
           // If token fetch fails, add with minimal data
@@ -56,6 +68,7 @@ export default function Page() {
             balance: BigInt(0),
             totalSupply: BigInt(0),
             parentId: BigInt(0),
+            parentName: undefined,
           });
         }
       }
