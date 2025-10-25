@@ -25,7 +25,7 @@ export default function Page() {
     status: number;
   };
   const [details, setDetails] = useState<Record<string, TransferDetails>>({});
-  const [msg, setMsg] = useState("");
+  // Inline messages removed; errors will be shown only via Toast
   const [loadingId, setLoadingId] = useState<string | null>(null);
   const [isTransferModalOpen, setIsTransferModalOpen] = useState(false);
   const { show } = useToast();
@@ -74,7 +74,7 @@ export default function Page() {
   const act = async (id: bigint, type: "accept" | "reject" | "cancel") => {
     try {
       setLoadingId(id.toString());
-      setMsg("Procesando...");
+      // no inline status message
       const svc = new Web3Service(provider);
       if (type === "accept") {
         await svc.acceptTransfer(Number(id));
@@ -86,11 +86,10 @@ export default function Page() {
         await svc.cancelTransfer(Number(id));
         show("Transferencia cancelada", "success");
       }
-      setMsg("Completado.");
+      // no inline status message
       await load();
     } catch (e) {
       const m = extractErrorMessage(e);
-      setMsg(m);
       show(m, "error");
     } finally {
       setLoadingId(null);
@@ -313,7 +312,6 @@ export default function Page() {
               )}
             </div>
           </section>
-          {msg && <p className="text-xs text-slate-500">{msg}</p>}
         </div>
       )}
 

@@ -13,7 +13,7 @@ const ToastCtx = createContext<ToastContextValue | undefined>(undefined);
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<ToastItem[]>([]);
-  const show = useCallback((message: string, type: ToastType = "info", durationMs = 3500) => {
+  const show = useCallback((message: string, type: ToastType = "info", durationMs = 7000) => {
     const id = Date.now() + Math.floor(Math.random() * 1000);
     setItems((prev) => [...prev, { id, type, message }]);
     window.setTimeout(() => {
@@ -26,7 +26,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastCtx.Provider value={value}>
       {children}
-      <div className="fixed bottom-4 right-4 z-50 flex w-80 flex-col gap-2">
+      <div className="fixed top-4 right-4 z-50 flex w-80 flex-col gap-2">
         {items.map((t) => (
           <div
             key={t.id}
