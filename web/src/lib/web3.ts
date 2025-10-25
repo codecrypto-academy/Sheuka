@@ -97,6 +97,14 @@ export class Web3Service {
     await tx.wait?.();
   }
 
+  async cancelTransfer(transferId: number): Promise<void> {
+    if (!this.provider) throw new Error("No provider");
+    const signer = await this.provider.getSigner();
+    const c = new ethers.Contract(CONTRACT_CONFIG.address, CONTRACT_CONFIG.abi, signer);
+    const tx = await c.cancelTransfer(BigInt(transferId));
+    await tx.wait?.();
+  }
+
   async getUserTransfers(address: string): Promise<bigint[]> {
     const c = this.getContract();
     const ids: bigint[] = await c.getUserTransfers(address);

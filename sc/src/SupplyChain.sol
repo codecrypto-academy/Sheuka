@@ -12,7 +12,8 @@ contract SupplyChain {
     enum TransferStatus {
         Pending,
         Accepted,
-        Rejected
+        Rejected,
+        Canceled
     }
 
     struct Token {
@@ -59,6 +60,7 @@ contract SupplyChain {
     );
     event TransferAccepted(uint256 indexed transferId);
     event TransferRejected(uint256 indexed transferId);
+    event TransferCanceled(uint256 indexed transferId);
     event UserRoleRequested(address indexed user, string role);
     event UserStatusChanged(address indexed user, UserStatus status);
 
@@ -199,6 +201,19 @@ contract SupplyChain {
         t.balance[tr.from] += tr.amount;
         tr.status = TransferStatus.Rejected;
         emit TransferRejected(transferId);
+    }
+
+    function cancelTransfer(uint256 transferId) public {
+        require(transferId > 0 && transferId < nextTransferId, "Transfer not found");
+        Transfer storage tr = transfers[transferId];
+        require(tr.status == TransferStatus.Pending, "Not pending");
+        require(msg.sender == tr.from, "Only sender");
+
+        Token storage t = tokens[tr.tokenId];
+        // Restore the deducted balance to sender
+        t.balance[tr.from] += tr.amount;
+        tr.status = TransferStatus.Canceled;
+        emit TransferCanceled(transferId);
     }
 
     function getTokenBalance(uint256 tokenId, address user) public view returns (uint256) {

@@ -9,6 +9,7 @@ import { TokenCard } from "@/src/components/TokenCard";
 import { Modal } from "@/src/components/ui/modal";
 import { CreateTokenForm } from "@/src/components/CreateTokenForm";
 import { TokenDetailModal } from "@/src/components/TokenDetailModal";
+import { TransferTokenModal } from "@/src/components/TransferTokenModal";
 import { Button } from "@/src/components/ui/button";
 
 type TokenData = {
@@ -26,6 +27,8 @@ export default function Page() {
   const [loading, setLoading] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedTokenId, setSelectedTokenId] = useState<number | null>(null);
+  const [isTransferModalOpen, setIsTransferModalOpen] = useState(false);
+  const [transferTokenId, setTransferTokenId] = useState<number | null>(null);
 
   const loadTokens = useCallback(async () => {
     if (!isConnected || !account) return;
@@ -73,6 +76,17 @@ export default function Page() {
     void loadTokens();
   };
 
+  const handleTransferSuccess = () => {
+    setIsTransferModalOpen(false);
+    setTransferTokenId(null);
+    void loadTokens();
+  };
+
+  const openTransferModal = (tokenId: number) => {
+    setTransferTokenId(tokenId);
+    setIsTransferModalOpen(true);
+  };
+
   return (
     <main className="page-shell space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -110,6 +124,7 @@ export default function Page() {
               key={token.id.toString()} 
               token={token}
               onViewDetails={() => setSelectedTokenId(Number(token.id))}
+              onTransfer={() => openTransferModal(Number(token.id))}
             />
           ))}
         </div>
@@ -126,6 +141,16 @@ export default function Page() {
           tokenId={selectedTokenId}
         />
       )}
+
+      <TransferTokenModal
+        isOpen={isTransferModalOpen}
+        onClose={() => {
+          setIsTransferModalOpen(false);
+          setTransferTokenId(null);
+        }}
+        preSelectedTokenId={transferTokenId || undefined}
+        onSuccess={handleTransferSuccess}
+      />
     </main>
   );
 }

@@ -1,9 +1,9 @@
-import Link from "next/link";
 import { Button } from "@/src/components/ui/button";
 
 export function TokenCard({ 
   token,
-  onViewDetails
+  onViewDetails,
+  onTransfer
 }: { 
   token: { 
     id: bigint; 
@@ -13,6 +13,7 @@ export function TokenCard({
     parentId?: bigint;
   };
   onViewDetails?: () => void;
+  onTransfer?: () => void;
 }) {
   return (
     <div className="surface flex flex-col">
@@ -32,9 +33,7 @@ export function TokenCard({
       )}
       <div className="mt-auto flex flex-col gap-2">
         <Button onClick={onViewDetails} className="w-full">Ver detalles</Button>
-        <Link href={`/tokens/${token.id.toString()}/transfer`} className="w-full">
-          <Button className="w-full bg-slate-600 hover:bg-slate-500">Transferir</Button>
-        </Link>
+        <Button onClick={onTransfer} className="w-full bg-slate-600 hover:bg-slate-500">Transferir</Button>
       </div>
     </div>
   );
