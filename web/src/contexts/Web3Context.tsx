@@ -41,6 +41,7 @@ export function Web3Provider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const connect = useCallback(async () => {
+    console.log("Web3Context.connect called");
     if (typeof window === "undefined") throw new Error("No window");
     const eth = window.ethereum;
     if (!eth) throw new Error("MetaMask not detected");
@@ -48,6 +49,7 @@ export function Web3Provider({ children }: { children: React.ReactNode }) {
     const accs = (await browserProvider.send("eth_requestAccounts", [])) as string[];
     const network = await browserProvider.getNetwork();
     const addr = ethers.getAddress(accs[0]);
+    console.log("Connected to account:", addr, "chainId:", Number(network.chainId));
     setProvider(browserProvider);
     setAccount(addr);
     setChainId(Number(network.chainId));
@@ -58,7 +60,9 @@ export function Web3Provider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (typeof window === "undefined") return;
     const saved = window.localStorage.getItem("web3.account");
+    console.log("Web3Context mounted, saved account:", saved);
     if (saved) {
+      console.log("Auto-reconnecting to saved account...");
       setTimeout(() => {
         void connect();
       }, 0);

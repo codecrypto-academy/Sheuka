@@ -22,8 +22,11 @@ export class Web3Service {
   }
 
   async getUserInfo(address: string): Promise<UserInfo> {
+    console.log("Web3Service.getUserInfo called for:", address);
     const c = this.getContract();
+    console.log("Contract instance created, calling getUserInfo...");
     const res = await c.getUserInfo(address);
+    console.log("Contract getUserInfo raw response:", res);
     return {
       id: res.id as bigint,
       userAddress: res.userAddress as string,
@@ -107,7 +110,7 @@ export class Web3Service {
 
   async getToken(tokenId: number) {
     const c = this.getContract();
-    return await c.getToken(BigInt(tokenId));
+    return await c.tokens(BigInt(tokenId));
   }
 
   async getTokenBalance(tokenId: number, userAddress: string): Promise<bigint> {

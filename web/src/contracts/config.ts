@@ -21,15 +21,22 @@ export const CONTRACT_CONFIG = {
       name: "UserStatusChanged",
       type: "event"
     },
-    // getUserInfo(address) returns (uint256 id,address userAddress,string role,uint8 status)
+    // getUserInfo(address) returns (User memory)
     {
       inputs: [{ internalType: "address", name: "userAddress", type: "address" }],
       name: "getUserInfo",
       outputs: [
-        { internalType: "uint256", name: "id", type: "uint256" },
-        { internalType: "address", name: "userAddress", type: "address" },
-        { internalType: "string", name: "role", type: "string" },
-        { internalType: "uint8", name: "status", type: "uint8" }
+        {
+          components: [
+            { internalType: "uint256", name: "id", type: "uint256" },
+            { internalType: "address", name: "userAddress", type: "address" },
+            { internalType: "string", name: "role", type: "string" },
+            { internalType: "enum SupplyChain.UserStatus", name: "status", type: "uint8" }
+          ],
+          internalType: "struct SupplyChain.User",
+          name: "",
+          type: "tuple"
+        }
       ],
       stateMutability: "view",
       type: "function"
@@ -50,10 +57,10 @@ export const CONTRACT_CONFIG = {
       stateMutability: "view",
       type: "function"
     },
-    // getToken(uint256) returns token fields
+    // tokens(uint256) returns token fields (auto-generated getter, excludes mapping)
     {
-      inputs: [{ internalType: "uint256", name: "tokenId", type: "uint256" }],
-      name: "getToken",
+      inputs: [{ internalType: "uint256", name: "", type: "uint256" }],
+      name: "tokens",
       outputs: [
         { internalType: "uint256", name: "id", type: "uint256" },
         { internalType: "address", name: "creator", type: "address" },
@@ -105,6 +112,14 @@ export const CONTRACT_CONFIG = {
       stateMutability: "nonpayable",
       type: "function"
     },
+    // getUserTokens(address) returns (uint256[])
+    {
+      inputs: [{ internalType: "address", name: "user", type: "address" }],
+      name: "getUserTokens",
+      outputs: [{ internalType: "uint256[]", name: "", type: "uint256[]" }],
+      stateMutability: "view",
+      type: "function"
+    },
     // getUserTransfers(address) returns (uint[])
     {
       inputs: [{ internalType: "address", name: "userAddress", type: "address" }],
@@ -113,18 +128,25 @@ export const CONTRACT_CONFIG = {
       stateMutability: "view",
       type: "function"
     },
-    // getTransfer(uint256) returns Transfer
+    // getTransfer(uint256) returns (Transfer memory)
     {
       inputs: [{ internalType: "uint256", name: "transferId", type: "uint256" }],
       name: "getTransfer",
       outputs: [
-        { internalType: "uint256", name: "id", type: "uint256" },
-        { internalType: "address", name: "from", type: "address" },
-        { internalType: "address", name: "to", type: "address" },
-        { internalType: "uint256", name: "tokenId", type: "uint256" },
-        { internalType: "uint256", name: "dateCreated", type: "uint256" },
-        { internalType: "uint256", name: "amount", type: "uint256" },
-        { internalType: "uint8", name: "status", type: "uint8" }
+        {
+          components: [
+            { internalType: "uint256", name: "id", type: "uint256" },
+            { internalType: "address", name: "from", type: "address" },
+            { internalType: "address", name: "to", type: "address" },
+            { internalType: "uint256", name: "tokenId", type: "uint256" },
+            { internalType: "uint256", name: "dateCreated", type: "uint256" },
+            { internalType: "uint256", name: "amount", type: "uint256" },
+            { internalType: "enum SupplyChain.TransferStatus", name: "status", type: "uint8" }
+          ],
+          internalType: "struct SupplyChain.Transfer",
+          name: "",
+          type: "tuple"
+        }
       ],
       stateMutability: "view",
       type: "function"

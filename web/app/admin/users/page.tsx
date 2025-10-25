@@ -35,10 +35,6 @@ function toStatusString(n: number): "pending" | "approved" | "rejected" | "cance
   }
 }
 
-type RequestItem = { user: string; role: string; txHash: string; blockNumber: number };
-
-type EnrichedRequest = RequestItem & { status: number };
-
 export default function AdminUsersPage() {
   const { isConnected, provider, account } = useWallet();
   const isAdmin = !!account && account.toLowerCase() === CONTRACT_CONFIG.adminAddress.toLowerCase();
@@ -49,55 +45,8 @@ export default function AdminUsersPage() {
   const [selectedStatus, setSelectedStatus] = useState<number>(1);
   const { show } = useToast();
 
-  const [requests, setRequests] = useState<RequestItem[]>([]);
-  const [enriched, setEnriched] = useState<EnrichedRequest[]>([]);
-  const [loadingReqs, setLoadingReqs] = useState(false);
-  const [onlyPending, setOnlyPending] = useState(true);
-  const [rowLoading, setRowLoading] = useState<string | null>(null);
-
   const [pendingUsers, setPendingUsers] = useState<UserInfo[]>([]);
   const [loadingPending, setLoadingPending] = useState(false);
-
-  const filtered = useMemo(() => {
-    const data = enriched.sort((a, b) => b.blockNumber - a.blockNumber);
-    return onlyPending ? data.filter((r) => r.status === 0) : data;
-  }, [enriched, onlyPending]);
-
-  useEffect(() => {
-    const run = async () => {
-      if (!provider || !isAdmin) return;
-      try {
-        setLoadingReqs(true);
-        const svc = new Web3Service(provider);
-        const logs = await svc.getRecentRoleRequests(4000);
-        const latestByUser = new Map<string, RequestItem>();
-        for (const l of logs) {
-          const prev = latestByUser.get(l.user.toLowerCase());
-          if (!prev || l.blockNumber >= prev.blockNumber) {
-            latestByUser.set(l.user.toLowerCase(), l);
-          }
-        }
-        const items = Array.from(latestByUser.values());
-        setRequests(items);
-        const infos = await Promise.all(
-          items.map(async (it) => {
-            try {
-              const info = await new Web3Service(provider).getUserInfo(it.user);
-              return { ...it, status: Number(info.status) } as EnrichedRequest;
-            } catch {
-              return { ...it, status: 0 } as EnrichedRequest;
-            }
-          })
-        );
-        setEnriched(infos);
-      } catch (e) {
-        // silent
-      } finally {
-        setLoadingReqs(false);
-      }
-    };
-    void run();
-  }, [provider, isAdmin]);
 
   useEffect(() => {
     const loadPending = async () => {
@@ -123,40 +72,6 @@ export default function AdminUsersPage() {
     void loadPending();
   }, [provider, isAdmin]);
 
-  const refreshRequests = async () => {
-    if (!provider) return;
-    try {
-      setLoadingReqs(true);
-      const svc = new Web3Service(provider);
-      const logs = await svc.getRecentRoleRequests(4000);
-      const latestByUser = new Map<string, RequestItem>();
-      for (const l of logs) {
-        const prev = latestByUser.get(l.user.toLowerCase());
-        if (!prev || l.blockNumber >= prev.blockNumber) {
-          latestByUser.set(l.user.toLowerCase(), l);
-        }
-      }
-      const items = Array.from(latestByUser.values());
-      setRequests(items);
-      const infos = await Promise.all(
-        items.map(async (it) => {
-          try {
-            const info = await new Web3Service(provider).getUserInfo(it.user);
-            return { ...it, status: Number(info.status) } as EnrichedRequest;
-          } catch {
-            return { ...it, status: 0 } as EnrichedRequest;
-          }
-        })
-      );
-      setEnriched(infos);
-    } catch (e) {
-      const m = extractErrorMessage(e);
-      show(m, "error");
-    } finally {
-      setLoadingReqs(false);
-    }
-  };
-
   const act = async (status: number, addressOverride?: string) => {
     const address = addressOverride || lookupAddr;
     if (!address) {
@@ -164,8 +79,7 @@ export default function AdminUsersPage() {
       return;
     }
     try {
-      if (addressOverride) setRowLoading(addressOverride.toLowerCase());
-      else setActionLoading(true);
+      setActionLoading(true);
       const svc = new Web3Service(provider);
       const receipt = await svc.changeStatusUser(address, status);
       if (receipt?.hash) {
@@ -185,12 +99,6 @@ export default function AdminUsersPage() {
       }
 
       if (!addressOverride) setUser(fresh);
-
-      setEnriched((prev) => {
-        const lower = address.toLowerCase();
-        const next = prev.map((r) => (r.user.toLowerCase() === lower ? { ...r, status: fresh ? Number(fresh.status) : status } : r));
-        return next;
-      });
 
       // refresh pending list
       try {
@@ -212,8 +120,7 @@ export default function AdminUsersPage() {
       const m = extractErrorMessage(e);
       show(m, "error");
     } finally {
-      if (addressOverride) setRowLoading(null);
-      else setActionLoading(false);
+      setActionLoading(false);
     }
   };
 
@@ -236,6 +143,40 @@ export default function AdminUsersPage() {
         </Card>
       ) : (
         <div className="space-y-6">
+          <Card className="p-4 space-y-3">
+            <div>
+              <h2 className="text-lg font-semibold text-slate-900">Buscar usuario</h2>
+              <p className="text-sm text-slate-600">Introduce la dirección de un usuario para consultar y cambiar su estado.</p>
+            </div>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <input
+                type="text"
+                value={lookupAddr}
+                onChange={(e) => setLookupAddr(e.target.value)}
+                placeholder="0x..."
+                className="flex-1 rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              />
+              <Button
+                onClick={async () => {
+                  if (!lookupAddr) {
+                    show("Introduce una dirección", "info");
+                    return;
+                  }
+                  try {
+                    const svc = new Web3Service(provider);
+                    const info = await svc.getUserInfo(lookupAddr);
+                    setUser(info);
+                  } catch (e) {
+                    show(extractErrorMessage(e), "error");
+                  }
+                }}
+                className="whitespace-nowrap"
+              >
+                Buscar
+              </Button>
+            </div>
+          </Card>
+
           {user && (
             <Card className="p-4 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -277,74 +218,19 @@ export default function AdminUsersPage() {
                 <div>
                   <Button onClick={() => act(selectedStatus)} disabled={actionLoading} className="w-full">
                     {actionLoading ? (
-                      <span className="inline-flex items-center gap-2"><Spinner /> Updating</span>
+                      <span className="inline-flex items-center gap-2"><Spinner /> Actualizando</span>
                     ) : (
-                      "Update status"
+                      "Actualizar estado"
                     )}
                   </Button>
                 </div>
-              </div>
-
-              <div className="flex flex-wrap gap-2">
-                <Button onClick={() => act(1)} disabled={actionLoading} className="bg-emerald-600 hover:bg-emerald-500">
-                  {actionLoading ? <span className="inline-flex items-center gap-2"><Spinner /> Approve</span> : "Approve"}
-                </Button>
-                <Button onClick={() => act(2)} disabled={actionLoading} className="bg-rose-600 hover:bg-rose-500">
-                  {actionLoading ? <span className="inline-flex items-center gap-2"><Spinner /> Reject</span> : "Reject"}
-                </Button>
-                <Button onClick={() => act(3)} disabled={actionLoading} className="bg-slate-600 hover:bg-slate-500">
-                  {actionLoading ? <span className="inline-flex items-center gap-2"><Spinner /> Cancel</span> : "Cancel"}
-                </Button>
               </div>
             </Card>
           )}
 
           <Card className="p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-slate-900">Solicitudes recientes</h2>
-              <div className="flex items-center gap-3">
-                <label className="inline-flex items-center gap-2 text-sm text-slate-600">
-                  <input type="checkbox" checked={onlyPending} onChange={(e) => setOnlyPending(e.target.checked)} />
-                  Solo pendientes
-                </label>
-                <Button onClick={refreshRequests} disabled={loadingReqs} className="text-xs px-3 py-1.5">
-                  {loadingReqs ? <span className="inline-flex items-center gap-2"><Spinner /> Refresh</span> : "Refresh"}
-                </Button>
-              </div>
-            </div>
-            {filtered.length === 0 ? (
-              <p className="text-sm text-slate-600">No se encontraron solicitudes en los últimos bloques.</p>
-            ) : (
-              <div className="divide-y rounded-md border">
-                {filtered.map((r) => {
-                  const pending = r.status === 0;
-                  const busy = rowLoading === r.user.toLowerCase();
-                  return (
-                    <div key={`${r.txHash}-${r.blockNumber}`} className="flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:justify-between">
-                      <div className="space-y-0.5">
-                        <div className="text-sm font-medium">{r.user}</div>
-                        <div className="text-xs text-slate-500">Block #{r.blockNumber} · tx {r.txHash.slice(0, 10)}…</div>
-                      </div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <RolePill role={r.role} />
-                        <StatusBadge status={toStatusString(r.status)} />
-                        <Button onClick={() => act(1, r.user)} disabled={!pending || busy} className="bg-emerald-600 hover:bg-emerald-500 px-3 py-1 text-xs">
-                          {busy ? <span className="inline-flex items-center gap-2"><Spinner /> Aprobar</span> : "Aprobar"}
-                        </Button>
-                        <Button onClick={() => act(2, r.user)} disabled={!pending || busy} className="bg-rose-600 hover:bg-rose-500 px-3 py-1 text-xs">
-                          {busy ? <span className="inline-flex items-center gap-2"><Spinner /> Rechazar</span> : "Rechazar"}
-                        </Button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </Card>
-
-          <Card className="p-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-slate-900">Usuarios pendientes</h2>
+              <h2 className="text-lg font-semibold text-slate-900">Solicitudes de registro pendientes</h2>
               <Button
                 onClick={async () => {
                   try {
@@ -367,7 +253,7 @@ export default function AdminUsersPage() {
                 disabled={loadingPending}
                 className="text-xs px-3 py-1.5"
               >
-                {loadingPending ? <span className="inline-flex items-center gap-2"><Spinner /> Refresh</span> : "Refresh"}
+                {loadingPending ? <span className="inline-flex items-center gap-2"><Spinner /> Actualizando</span> : "Actualizar"}
               </Button>
             </div>
             {pendingUsers.length === 0 ? (

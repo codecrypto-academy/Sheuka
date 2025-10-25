@@ -33,17 +33,27 @@ export default function Home() {
   const isAdmin = !!account && account.toLowerCase() === CONTRACT_CONFIG.adminAddress.toLowerCase();
 
   const refreshUserInfo = async () => {
+    console.log("refreshUserInfo called", { account, hasProvider: !!provider, contractAddress: CONTRACT_CONFIG.address });
     if (!account || CONTRACT_CONFIG.address === "0x0000000000000000000000000000000000000000") {
+      console.log("Early return: no account or contract not configured");
+      setUserInfo(null);
+      return;
+    }
+    if (!provider) {
+      console.log("Early return: no provider");
       setUserInfo(null);
       return;
     }
     try {
       setLoadingInfo(true);
+      console.log("Calling getUserInfo for account:", account);
       const svc = new Web3Service(provider);
       const info = await svc.getUserInfo(account);
+      console.log("getUserInfo response:", info);
       setUserInfo(info);
       // Fallback: if not registered (id==0) try to infer Pending from latest events
-      if (!info || info.id === 0n || !info.userAddress || info.userAddress === "0x0000000000000000000000000000000000000000") {
+      if (!info || info.id === BigInt(0) || !info.userAddress || info.userAddress === "0x0000000000000000000000000000000000000000") {
+        console.log("User not found in contract, checking events...");
         try {
           const last = await svc.getLastUserStatusChange(account);
           if (last && Number(last.status) === 0) {
@@ -51,11 +61,12 @@ export default function Home() {
             const myLast = logs.filter((l) => l.user.toLowerCase() === account.toLowerCase()).pop();
             if (myLast) setRequestedRole(myLast.role);
           }
-        } catch {
-          // ignore fallback errors
+        } catch (e) {
+          console.error("Error checking events:", e);
         }
       }
-    } catch {
+    } catch (e) {
+      console.error("Error in refreshUserInfo:", e);
       setUserInfo(null);
     } finally {
       setLoadingInfo(false);
