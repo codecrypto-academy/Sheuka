@@ -150,6 +150,11 @@ contract SupplyChain {
         require(tokenId > 0 && tokenId < nextTokenId, "Token not found");
         // Consumer cannot initiate transfers further in the chain
         require(!_roleEq(users[uid].role, "Consumer"), "Consumer cannot transfer");
+        // Recipient must be registered (has a user id)
+        uint256 toId = addressToUserId[to];
+        require(toId != 0, "Recipient not registered");
+        // Validate role flow at creation time as well
+        require(_isNextRole(users[uid].role, users[toId].role), "Invalid role transfer");
 
         Token storage t = tokens[tokenId];
         uint256 senderBalance = t.balance[msg.sender];

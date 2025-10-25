@@ -15,6 +15,7 @@ Vm constant vm = Vm(address(uint160(uint256(keccak256("hevm cheat code")))));
 contract SupplyChainTest {
     SupplyChain sc;
     address recipient = address(0xBEEF);
+    address retailer = address(0xCAFE);
 
     function setUp() public {
         sc = new SupplyChain();
@@ -40,6 +41,10 @@ contract SupplyChainTest {
         sc.requestUserRole("Producer");
         sc.changeStatusUser(address(this), SupplyChain.UserStatus.Approved);
         sc.createToken("Steel", 100, "{}", 0);
+        // New validations: recipient must be registered and correct next role
+        vm.prank(recipient);
+        sc.requestUserRole("Factory");
+        sc.changeStatusUser(recipient, SupplyChain.UserStatus.Approved);
         vm.expectEmit(true, true, true, true);
         emit SupplyChain.TransferRequested(1, address(this), address(0xBEEF), 1, 10);
         sc.transfer(address(0xBEEF), 1, 10);
@@ -50,6 +55,10 @@ contract SupplyChainTest {
         sc.changeStatusUser(address(this), SupplyChain.UserStatus.Approved);
         sc.createToken("X", 10, "{}", 0);
         sc.createToken("Y", 5, "{}", 0);
+        // New validations: recipient must be registered and correct next role
+        vm.prank(recipient);
+        sc.requestUserRole("Factory");
+        sc.changeStatusUser(recipient, SupplyChain.UserStatus.Approved);
         sc.transfer(recipient, 1, 3);
         uint256[] memory myTokens = sc.getUserTokens(address(this));
         require(myTokens.length >= 2, "user tokens length");
@@ -60,7 +69,7 @@ contract SupplyChainTest {
         _assertEq(tr.amount, 3, "tr amount");
     }
 
-    function testGetUserInfo_DefaultNotRegistered() public {
+    function testGetUserInfo_DefaultNotRegistered() public view {
         // Query an address with no registration
         address unknown = address(0x123456);
         SupplyChain.User memory u = sc.getUserInfo(unknown);
@@ -102,6 +111,89 @@ contract SupplyChainTest {
         sc.createToken("Q", 1, "{}", 0);
         vm.expectRevert(bytes("Same address"));
         sc.transfer(address(this), 1, 1);
+    }
+
+    function testTransferToUnregisteredRecipientReverts() public {
+        sc.requestUserRole("Producer");
+        sc.changeStatusUser(address(this), SupplyChain.UserStatus.Approved);
+        sc.createToken("X1", 10, "{}", 0);
+        // recipient has not called requestUserRole -> not registered
+        vm.expectRevert(bytes("Recipient not registered"));
+        sc.transfer(recipient, 1, 1);
+    }
+
+    function testTransferInvalidRoleReverts() public {
+        // Sender Producer approved
+        sc.requestUserRole("Producer");
+        sc.changeStatusUser(address(this), SupplyChain.UserStatus.Approved);
+        sc.createToken("X2", 10, "{}", 0);
+        // Recipient registered as Retailer (should be Factory next)
+        vm.prank(recipient);
+        sc.requestUserRole("Retailer");
+        sc.changeStatusUser(recipient, SupplyChain.UserStatus.Approved);
+        vm.expectRevert(bytes("Invalid role transfer"));
+        sc.transfer(recipient, 1, 1);
+    }
+
+    function testCancelTransferRestoresBalanceAndSetsStatus() public {
+        // Setup: Producer -> Factory pending transfer
+        sc.requestUserRole("Producer");
+        sc.changeStatusUser(address(this), SupplyChain.UserStatus.Approved);
+        sc.createToken("X3", 10, "{}", 0);
+        vm.prank(recipient);
+        sc.requestUserRole("Factory");
+        sc.changeStatusUser(recipient, SupplyChain.UserStatus.Approved);
+        uint256 balBefore = sc.getTokenBalance(1, address(this));
+        sc.transfer(recipient, 1, 4);
+        // Balance should be deducted temporarily
+        uint256 balAfterTransfer = sc.getTokenBalance(1, address(this));
+        _assertEq(balAfterTransfer, balBefore - 4, "temp deducted");
+        // Cancel by sender
+        sc.cancelTransfer(1);
+        // Balance restored
+        uint256 balAfterCancel = sc.getTokenBalance(1, address(this));
+        _assertEq(balAfterCancel, balBefore, "restored after cancel");
+        // Status is Canceled (3)
+        SupplyChain.Transfer memory tr = sc.getTransfer(1);
+        require(tr.status == SupplyChain.TransferStatus.Canceled, "status canceled");
+    }
+
+    function testCancelTransferGuards() public {
+        // Non-existent
+        vm.expectRevert(bytes("Transfer not found"));
+        sc.cancelTransfer(999);
+    }
+
+    function testCancelTransferOnlySender() public {
+        // Setup: create pending transfer from this to recipient
+        sc.requestUserRole("Producer");
+        sc.changeStatusUser(address(this), SupplyChain.UserStatus.Approved);
+        sc.createToken("Y3", 5, "{}", 0);
+        vm.prank(recipient);
+        sc.requestUserRole("Factory");
+        sc.changeStatusUser(recipient, SupplyChain.UserStatus.Approved);
+        sc.transfer(recipient, 1, 2);
+        // recipient cannot cancel (only sender)
+        vm.prank(recipient);
+        vm.expectRevert(bytes("Only sender"));
+        sc.cancelTransfer(1);
+    }
+
+    function testCancelTransferAfterAcceptedReverts() public {
+        // Setup transfer
+        sc.requestUserRole("Producer");
+        sc.changeStatusUser(address(this), SupplyChain.UserStatus.Approved);
+        sc.createToken("Y4", 5, "{}", 0);
+        vm.prank(recipient);
+        sc.requestUserRole("Factory");
+        sc.changeStatusUser(recipient, SupplyChain.UserStatus.Approved);
+        sc.transfer(recipient, 1, 1);
+        // accept as recipient
+        vm.prank(recipient);
+        sc.acceptTransfer(1);
+        // now cancel should revert Not pending
+        vm.expectRevert(bytes("Not pending"));
+        sc.cancelTransfer(1);
     }
 
     function testUnapprovedUserCannotCreateToken() public {
