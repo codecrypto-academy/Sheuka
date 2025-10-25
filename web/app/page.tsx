@@ -170,7 +170,7 @@ export default function Home() {
                     {account}
                   </span>
                   <Button onClick={disconnect} className="bg-slate-900 text-white hover:bg-slate-800">
-                    Disconnect
+                    Desconectar
                   </Button>
                 </>
               ) : (
@@ -185,11 +185,12 @@ export default function Home() {
                   }}
                   className="inline-flex items-center gap-2"
                 >
-                  <Spinner className="text-indigo-500" /> Connect MetaMask
+                  <Spinner className="text-indigo-500" /> Conectar con MetaMask
                 </Button>
               )}
             </div>
           </div>
+          {!isAdmin && (
           <div className="surface-muted space-y-4">
             <div>
               <p className="text-sm font-medium text-slate-800">Estado de registro</p>
@@ -224,8 +225,10 @@ export default function Home() {
               </div>
             )}
           </div>
+          )}
         </div>
       </section>
+      {!isAdmin && (
       <section className="surface space-y-4">
         <div>
           <h2 className="text-xl font-semibold text-slate-900">Solicita tu rol</h2>
@@ -240,7 +243,11 @@ export default function Home() {
         ) : isPending || requestedRole ? (
           <div className="text-sm text-slate-600">Ya has enviado una solicitud para el rol <span className="font-medium">{userInfo?.role || requestedRole}</span>. Espera la aprobación del administrador.</div>
         ) : isApproved ? (
-          <div className="text-sm text-slate-600">Tu rol actual es <span className="font-medium">{userInfo?.role}</span>.</div>
+          isAdmin ? (
+            <div className="text-sm text-slate-600">Eres el administrador. Gestiona usuarios desde Admin.</div>
+          ) : (
+            <div className="text-sm text-slate-600">Tu rol actual es <span className="font-medium">{userInfo?.role}</span>.</div>
+          )
         ) : (
           <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-3">
@@ -278,7 +285,7 @@ export default function Home() {
                     show(msg, "error");
                   }
                 }}
-                disabled={false /* allow request when not registered or rejected/canceled handled below */}
+                disabled={isAdmin}
               >
                 Solicitar rol
               </Button>
@@ -287,22 +294,43 @@ export default function Home() {
           </div>
         )}
       </section>
-      <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <Link
-          href="/tokens"
-          className="surface flex flex-col gap-2 transition hover:border-indigo-200 hover:bg-indigo-50"
-        >
-          <h3 className="text-base font-semibold text-slate-900">Tokens</h3>
-          <p className="text-sm text-slate-600">Crea y gestiona los activos que representan tu inventario.</p>
-        </Link>
-        <Link
-          href="/transfers"
-          className="surface flex flex-col gap-2 transition hover:border-indigo-200 hover:bg-indigo-50"
-        >
-          <h3 className="text-base font-semibold text-slate-900">Transferencias</h3>
-          <p className="text-sm text-slate-600">Acepta, rechaza y sigue el estado de tus transferencias.</p>
-        </Link>
-      </section>
+      )}
+      {(isConnected && isApproved && !isAdmin) && (
+        <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <Link
+            href="/tokens"
+            className="surface flex flex-col gap-2 transition hover:border-indigo-200 hover:bg-indigo-50"
+          >
+            <h3 className="text-base font-semibold text-slate-900">Tokens</h3>
+            <p className="text-sm text-slate-600">Crea y gestiona los activos que representan tu inventario.</p>
+          </Link>
+          <Link
+            href="/transfers"
+            className="surface flex flex-col gap-2 transition hover:border-indigo-200 hover:bg-indigo-50"
+          >
+            <h3 className="text-base font-semibold text-slate-900">Transferencias</h3>
+            <p className="text-sm text-slate-600">Acepta, rechaza y sigue el estado de tus transferencias.</p>
+          </Link>
+        </section>
+      )}
+      {(isConnected && isAdmin) && (
+        <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <Link
+            href="/admin/users"
+            className="surface flex flex-col gap-2 transition hover:border-indigo-200 hover:bg-indigo-50"
+          >
+            <h3 className="text-base font-semibold text-slate-900">Gestión de usuarios</h3>
+            <p className="text-sm text-slate-600">Aprueba o rechaza solicitudes de rol de los usuarios.</p>
+          </Link>
+          <Link
+            href="/admin"
+            className="surface flex flex-col gap-2 transition hover:border-indigo-200 hover:bg-indigo-50"
+          >
+            <h3 className="text-base font-semibold text-slate-900">Métricas</h3>
+            <p className="text-sm text-slate-600">Proximamente</p>
+          </Link>
+        </section>
+      )}
     </main>
   );
 }
