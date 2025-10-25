@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useWallet } from "@/src/hooks/useWallet";
 import { Web3Service } from "@/src/lib/web3";
 import { Button } from "@/src/components/ui/button";
@@ -13,7 +14,9 @@ import { extractErrorMessage } from "@/src/lib/errors";
 
 export default function Page() {
   const { isConnected, account, provider } = useWallet();
+  const router = useRouter();
   const [ids, setIds] = useState<bigint[]>([]);
+  const [userRole, setUserRole] = useState<string>("");
   type TransferDetails = {
     id: bigint;
     from: string;
@@ -71,6 +74,41 @@ export default function Page() {
     void load();
   }, [load]);
 
+  // Redirect to home if current account is not registered in the contract
+  useEffect(() => {
+    const checkRegistration = async () => {
+      if (!isConnected || !account) return;
+      try {
+        const svc = new Web3Service(provider);
+        const info = await svc.getUserInfo(account);
+        if (!info || info.id === BigInt(0)) {
+          router.push("/");
+        }
+      } catch {
+        router.push("/");
+      }
+    };
+    void checkRegistration();
+  }, [isConnected, account, provider, router]);
+
+  // Load user role
+  useEffect(() => {
+    const run = async () => {
+      if (!isConnected || !account) {
+        setUserRole("");
+        return;
+      }
+      try {
+        const svc = new Web3Service(provider);
+        const info = await svc.getUserInfo(account);
+        setUserRole(info.role || "");
+      } catch {
+        setUserRole("");
+      }
+    };
+    void run();
+  }, [isConnected, account, provider]);
+
   const act = async (id: bigint, type: "accept" | "reject" | "cancel") => {
     try {
       setLoadingId(id.toString());
@@ -103,7 +141,7 @@ export default function Page() {
           <h1 className="text-3xl font-bold text-slate-900">Transferencias</h1>
           <p className="text-sm text-slate-600">Gestiona solicitudes pendientes y revisa tu historial reciente.</p>
         </div>
-        {isConnected && (
+        {isConnected && userRole.toLowerCase() !== "consumer" && (
           <Button onClick={() => setIsTransferModalOpen(true)}>
             Nueva transferencia
           </Button>
@@ -113,77 +151,79 @@ export default function Page() {
         <p className="text-sm text-slate-500">Conecta tu wallet para ver transferencias.</p>
       ) : (
         <div className="space-y-6">
-          {/* Transferencias enviadas pendientes */}
-          <section className="surface space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-lg font-semibold text-slate-900">Transferencias enviadas</h2>
-                <p className="text-sm text-slate-600">Pendientes de aprobación por el destinatario</p>
+          {/* Transferencias enviadas pendientes (oculto para Consumer) */}
+          {userRole.toLowerCase() !== "consumer" && (
+            <section className="surface space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="text-lg font-semibold text-slate-900">Transferencias enviadas</h2>
+                  <p className="text-sm text-slate-600">Pendientes de aprobación por el destinatario</p>
+                </div>
+                <Badge variant="yellow">
+                  {ids.filter((i) => {
+                    const d = details[i.toString()];
+                    return d?.status === 0 && d?.from.toLowerCase() === account?.toLowerCase();
+                  }).length} pendientes
+                </Badge>
               </div>
-              <Badge variant="yellow">
+              <div className="space-y-3">
                 {ids.filter((i) => {
                   const d = details[i.toString()];
                   return d?.status === 0 && d?.from.toLowerCase() === account?.toLowerCase();
-                }).length} pendientes
-              </Badge>
-            </div>
-            <div className="space-y-3">
-              {ids.filter((i) => {
-                const d = details[i.toString()];
-                return d?.status === 0 && d?.from.toLowerCase() === account?.toLowerCase();
-              }).length === 0 ? (
-                <p className="text-sm text-slate-500">No tienes transferencias enviadas pendientes.</p>
-              ) : (
-                ids
-                  .filter((i) => {
-                    const d = details[i.toString()];
-                    return d?.status === 0 && d?.from.toLowerCase() === account?.toLowerCase();
-                  })
-                  .map((id) => {
-                    const d = details[id.toString()];
-                    return (
-                      <div
-                        key={id.toString()}
-                        className="surface-muted flex flex-col gap-3 md:flex-row md:items-center md:justify-between"
-                      >
-                        <div className="space-y-1">
-                          <div className="flex items-center gap-2">
-                            <span className="text-sm font-medium text-slate-900">{d?.tokenName}</span>
-                            <Badge variant="gray">Transfer #{id.toString()}</Badge>
+                }).length === 0 ? (
+                  <p className="text-sm text-slate-500">No tienes transferencias enviadas pendientes.</p>
+                ) : (
+                  ids
+                    .filter((i) => {
+                      const d = details[i.toString()];
+                      return d?.status === 0 && d?.from.toLowerCase() === account?.toLowerCase();
+                    })
+                    .map((id) => {
+                      const d = details[id.toString()];
+                      return (
+                        <div
+                          key={id.toString()}
+                          className="surface-muted flex flex-col gap-3 md:flex-row md:items-center md:justify-between"
+                        >
+                          <div className="space-y-1">
+                            <div className="flex items-center gap-2">
+                              <span className="text-sm font-medium text-slate-900">{d?.tokenName}</span>
+                              <Badge variant="gray">Transfer #{id.toString()}</Badge>
+                            </div>
+                            <div className="text-xs text-slate-600">
+                              <div><span className="text-slate-500">Para:</span> {d?.to}</div>
+                              <div><span className="text-slate-500">Cantidad:</span> {String(d?.amount ?? "?")}</div>
+                              <div><span className="text-slate-500">Fecha:</span> {d ? new Date(Number(d.dateCreated) * 1000).toLocaleString("es-ES", {
+                                year: "numeric",
+                                month: "short",
+                                day: "numeric",
+                                hour: "2-digit",
+                                minute: "2-digit"
+                              }) : "?"}</div>
+                            </div>
                           </div>
-                          <div className="text-xs text-slate-600">
-                            <div><span className="text-slate-500">Para:</span> {d?.to}</div>
-                            <div><span className="text-slate-500">Cantidad:</span> {String(d?.amount ?? "?")}</div>
-                            <div><span className="text-slate-500">Fecha:</span> {d ? new Date(Number(d.dateCreated) * 1000).toLocaleString("es-ES", {
-                              year: "numeric",
-                              month: "short",
-                              day: "numeric",
-                              hour: "2-digit",
-                              minute: "2-digit"
-                            }) : "?"}</div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <Button
+                              onClick={() => act(id, "cancel")}
+                              className="bg-slate-600 hover:bg-slate-500"
+                              disabled={loadingId === id.toString()}
+                            >
+                              {loadingId === id.toString() ? (
+                                <span className="inline-flex items-center gap-2">
+                                  <Spinner /> Cancelando
+                                </span>
+                              ) : (
+                                "Cancelar"
+                              )}
+                            </Button>
                           </div>
                         </div>
-                        <div className="flex flex-wrap items-center gap-2">
-                          <Button
-                            onClick={() => act(id, "cancel")}
-                            className="bg-slate-600 hover:bg-slate-500"
-                            disabled={loadingId === id.toString()}
-                          >
-                            {loadingId === id.toString() ? (
-                              <span className="inline-flex items-center gap-2">
-                                <Spinner /> Cancelando
-                              </span>
-                            ) : (
-                              "Cancelar"
-                            )}
-                          </Button>
-                        </div>
-                      </div>
-                    );
-                  })
-              )}
-            </div>
-          </section>
+                      );
+                    })
+                )}
+              </div>
+            </section>
+          )}
 
           {/* Transferencias recibidas pendientes */}
           <section className="surface space-y-4">

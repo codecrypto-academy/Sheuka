@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import { useWallet } from "@/src/hooks/useWallet";
 import { Web3Service } from "@/src/lib/web3";
 import { CONTRACT_CONFIG } from "@/src/contracts/config";
@@ -19,17 +20,20 @@ type TokenData = {
   totalSupply: bigint;
   parentId: bigint;
   parentName?: string;
+  creator: string;
 };
 
 export default function Page() {
   const { isConnected, account, provider } = useWallet();
   const svc = useMemo(() => new Web3Service(provider), [provider]);
+  const router = useRouter();
   const [tokens, setTokens] = useState<TokenData[]>([]);
   const [loading, setLoading] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedTokenId, setSelectedTokenId] = useState<number | null>(null);
   const [isTransferModalOpen, setIsTransferModalOpen] = useState(false);
   const [transferTokenId, setTransferTokenId] = useState<number | null>(null);
+  const [userRole, setUserRole] = useState<string>("");
 
   const loadTokens = useCallback(async () => {
     if (!isConnected || !account) return;
@@ -59,6 +63,7 @@ export default function Page() {
             totalSupply: tokenInfo.totalSupply,
             parentId: tokenInfo.parentId,
             parentName,
+            creator: tokenInfo.creator as string,
           });
         } catch {
           // If token fetch fails, add with minimal data
@@ -69,6 +74,7 @@ export default function Page() {
             totalSupply: BigInt(0),
             parentId: BigInt(0),
             parentName: undefined,
+            creator: "0x0000000000000000000000000000000000000000",
           });
         }
       }
@@ -83,6 +89,41 @@ export default function Page() {
   useEffect(() => {
     void loadTokens();
   }, [loadTokens]);
+
+  // Load user role
+  useEffect(() => {
+    const run = async () => {
+      if (!isConnected || !account) {
+        setUserRole("");
+        return;
+      }
+      try {
+        const info = await svc.getUserInfo(account);
+        setUserRole(info.role || "");
+      } catch {
+        setUserRole("");
+      }
+    };
+    void run();
+  }, [isConnected, account, svc]);
+
+  // Redirect to home if current account is not registered in the contract
+  useEffect(() => {
+    const checkRegistration = async () => {
+      if (!isConnected || !account) return;
+      if (!CONTRACT_CONFIG.address || CONTRACT_CONFIG.address === "0x0000000000000000000000000000000000000000") return;
+      try {
+        const info = await svc.getUserInfo(account);
+        if (!info || info.id === BigInt(0)) {
+          router.push("/");
+        }
+      } catch {
+        // On error assume not registered to be safe
+        router.push("/");
+      }
+    };
+    void checkRegistration();
+  }, [isConnected, account, svc, router]);
 
   const handleTokenCreated = () => {
     setIsModalOpen(false);
@@ -100,6 +141,8 @@ export default function Page() {
     setIsTransferModalOpen(true);
   };
 
+  const isConsumer = userRole.toLowerCase() === "consumer";
+
   return (
     <main className="page-shell space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -107,9 +150,11 @@ export default function Page() {
           <h1 className="text-3xl font-bold text-slate-900">Tokens</h1>
           <p className="text-sm text-slate-600">Gestiona los tokens asociados a tu organización.</p>
         </div>
-        <Button onClick={() => setIsModalOpen(true)}>
-          Crear token
-        </Button>
+        {!isConsumer && (
+          <Button onClick={() => setIsModalOpen(true)}>
+            Crear token
+          </Button>
+        )}
       </div>
       {!isConnected ? (
         <div className="surface text-center text-sm text-slate-500">Conecta tu wallet.</div>
@@ -124,22 +169,27 @@ export default function Page() {
           )}
           title="Sin tokens"
           subtitle="Crea tu primer token para empezar"
-          action={
+          action={!isConsumer ? (
             <Button onClick={() => setIsModalOpen(true)}>
               Crear token
             </Button>
-          }
+          ) : undefined}
         />
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {tokens.map((token) => (
-            <TokenCard 
-              key={token.id.toString()} 
-              token={token}
-              onViewDetails={() => setSelectedTokenId(Number(token.id))}
-              onTransfer={() => openTransferModal(Number(token.id))}
-            />
-          ))}
+          {tokens.map((token) => {
+            const canTransfer = !isConsumer && (token.creator && account ? token.creator.toLowerCase() === account.toLowerCase() : false);
+            return (
+              <TokenCard 
+                key={token.id.toString()} 
+                token={token}
+                canTransfer={canTransfer}
+                showTransfer={!isConsumer}
+                onViewDetails={() => setSelectedTokenId(Number(token.id))}
+                onTransfer={() => openTransferModal(Number(token.id))}
+              />
+            );
+          })}
         </div>
       )}
 

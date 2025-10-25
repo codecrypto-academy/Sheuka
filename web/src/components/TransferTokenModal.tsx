@@ -56,8 +56,8 @@ export function TransferTokenModal({
           const tokenInfo = await svc.getToken(Number(tid));
           const balance = await svc.getTokenBalance(Number(tid), account);
           
-          // Solo agregar tokens con balance > 0
-          if (balance > BigInt(0)) {
+          // Solo agregar tokens con balance > 0 y creados por el usuario
+          if (balance > BigInt(0) && (tokenInfo.creator as string)?.toLowerCase() === account.toLowerCase()) {
             tokenData.push({
               id: tid,
               name: tokenInfo.name || `Token #${tid.toString()}`,

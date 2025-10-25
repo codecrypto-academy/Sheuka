@@ -2,6 +2,8 @@ import { Button } from "@/src/components/ui/button";
 
 export function TokenCard({ 
   token,
+  canTransfer = true,
+  showTransfer = true,
   onViewDetails,
   onTransfer
 }: { 
@@ -13,6 +15,8 @@ export function TokenCard({
     parentId?: bigint;
     parentName?: string;
   };
+  canTransfer?: boolean;
+  showTransfer?: boolean;
   onViewDetails?: () => void;
   onTransfer?: () => void;
 }) {
@@ -40,7 +44,18 @@ export function TokenCard({
       )}
       <div className="mt-auto flex flex-col gap-2">
         <Button onClick={onViewDetails} className="w-full">Ver detalles</Button>
-        <Button onClick={onTransfer} className="w-full bg-slate-600 hover:bg-slate-500">Transferir</Button>
+        {showTransfer && (
+          <div className="relative">
+            <Button 
+              onClick={onTransfer} 
+              className={`w-full bg-slate-600 hover:bg-slate-500 ${!canTransfer ? "opacity-50 cursor-not-allowed" : ""}`}
+              disabled={!canTransfer}
+              title={!canTransfer ? "Solo puedes transferir tokens creados por ti" : undefined}
+            >
+              Transferir
+            </Button>
+          </div>
+        )}
       </div>
     </div>
   );
