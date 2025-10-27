@@ -2,6 +2,13 @@
 
 Monorepo con contratos inteligentes (Foundry) y frontend (Next.js) para trazabilidad y tokenización en la cadena de suministro.
 
+## ¿Qué hace este proyecto?
+
+- Gestiona la trazabilidad de productos mediante tokens con metadatos y árbol de parentesco (materias primas → productos).
+- Controla transferencias entre roles con aceptación explícita del receptor (Pending → Accepted/Rejected).
+- Administra el ciclo de vida de usuarios y sus permisos por rol (Producer, Factory, Retailer, Consumer, Admin).
+- Ofrece una UI moderna en Next.js para operar la cadena y consultar el historial.
+
 ## Documentación
 
 - Guía de despliegue y ejecución: [doc/DEPLOY.md](doc/DEPLOY.md)
@@ -22,3 +29,78 @@ Monorepo con contratos inteligentes (Foundry) y frontend (Next.js) para trazabil
 ## CI
 
 - GitHub Actions ejecuta format/build/tests de Foundry en `sc/` para pushes y PRs: `.github/workflows/ci-foundry.yml`.
+
+## Arquitectura (alto nivel)
+
+```mermaid
+graph LR
+  subgraph Web[Web]
+    A[Next.js App (web)] --> B[Web3 Client (ethers)]
+  end
+  B -->|JSON-RPC (8545)| C[RPC Provider]
+  C --> D[Ethereum (Anvil/Chain 31337)]
+
+  subgraph On-Chain
+    D --> E[SupplyChain.sol]
+  end
+
+  subgraph DevOps
+    F[GitHub Actions] --> G[Foundry (forge fmt/build/test)]
+  end
+```
+
+## Flujo de tokens (resumen)
+
+```mermaid
+flowchart LR
+  subgraph Roles
+    P[Producer]
+    Fct[Factory]
+    Rtl[Retailer]
+    Cns[Consumer]
+  end
+
+  P -->|createToken| T1[(Token #1)]
+  P -->|transfer 100| TR1{Transfer #1\nstatus: Pending}
+  TR1 -->|acceptTransfer| Fct
+  Fct -->|transfer 50| TR2{Transfer #2\nstatus: Pending}
+  TR2 -->|acceptTransfer| Rtl
+  Rtl -->|transfer 50| TR3{Transfer #3\nstatus: Pending}
+  TR3 -->|acceptTransfer| Cns
+
+  note1{{Validaciones}}
+  note1 --- P
+  note1:::note
+
+classDef note fill:#eef,stroke:#88f,color:#222
+```
+
+Reglas clave:
+- Producer → Factory → Retailer → Consumer (flujo dirigido por rol).
+- Cada transferencia queda en estado Pending hasta que el receptor la acepta/rechaza.
+- Los balances por token y usuario se actualizan solo al aceptar.
+
+## Roles y permisos (breve)
+
+- Producer: crea tokens base, transfiere a Factory.
+- Factory: recibe de Producer, puede derivar/transferir a Retailer.
+- Retailer: recibe de Factory, transfiere a Consumer.
+- Consumer: receptor final; no vuelve a transferir.
+- Admin: aprueba/rechaza usuarios y supervisa el sistema.
+
+## Contrato principal
+
+- `sc/src/SupplyChain.sol`
+  - Entidades: User, Token (con parentId y metadatos), Transfer.
+  - Enums: `UserStatus` (Pending/Approved/Rejected/Canceled), `TransferStatus` (Pending/Accepted/Rejected).
+  - Funciones: registro y aprobación de usuarios, creación de tokens, transferencias con aceptación, consultas de balances e historial.
+
+## Desarrollo y pruebas
+
+- Contratos
+  - Formateo/compilación/tests: `cd sc && forge fmt && forge build && forge test -vvv`
+  - Red local: `anvil` (Chain ID 31337)
+- Frontend
+  - `cd web && npm install && npm run dev`
+  - Configura `web/src/contracts/config.ts` con `address` desplegada y `adminAddress` de Anvil.
+
