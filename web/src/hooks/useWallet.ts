@@ -8,6 +8,7 @@ export function useWallet() {
 
   const isConnected = !!account;
 
+  // Memoize a simple facade for wallet-dependent code across the app
   return useMemo(
     () => ({ account, chainId, provider, isConnected, connect, disconnect }),
     [account, chainId, provider, isConnected, connect, disconnect]

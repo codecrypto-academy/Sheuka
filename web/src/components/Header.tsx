@@ -15,10 +15,12 @@ export default function Header() {
   useEffect(() => {
     const run = async () => {
       try {
+        // Simple local admin check against configured admin address
         setIsAdmin(!!account && account.toLowerCase() === CONTRACT_CONFIG.adminAddress.toLowerCase());
         if (provider && account) {
           const svc = new Web3Service(provider);
           const info = await svc.getUserInfo(account);
+          // status: 0 Pending, 1 Approved, 2 Rejected, 3 Canceled
           setIsApproved(Number(info.status) === 1);
         } else {
           setIsApproved(false);

@@ -37,6 +37,7 @@ export default function Page() {
     if (!isConnected || !account) return;
     try {
       const svc = new Web3Service(provider);
+      // Fetch all transfer ids involving the current account
       const res = await svc.getUserTransfers(account);
       setIds(res);
       const next: Record<string, TransferDetails> = {};
@@ -58,7 +59,7 @@ export default function Page() {
             tokenName,
             dateCreated: raw.dateCreated as bigint,
             amount: raw.amount as bigint,
-            status: Number(raw.status)
+            status: Number(raw.status) // 0 Pending, 1 Accepted, 2 Rejected, 3 Canceled
           };
         } catch {
           // ignore individual failures
@@ -115,12 +116,15 @@ export default function Page() {
       // no inline status message
       const svc = new Web3Service(provider);
       if (type === "accept") {
+        // Only recipient can accept
         await svc.acceptTransfer(Number(id));
         show("Transferencia aceptada", "success");
       } else if (type === "reject") {
+        // Recipient or admin can reject
         await svc.rejectTransfer(Number(id));
         show("Transferencia rechazada", "success");
       } else if (type === "cancel") {
+        // Sender can cancel a pending transfer
         await svc.cancelTransfer(Number(id));
         show("Transferencia cancelada", "success");
       }

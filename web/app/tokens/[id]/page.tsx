@@ -25,6 +25,7 @@ export default function TokenDetailPage({ params }: { params: Promise<{ id: stri
   useEffect(() => {
     const run = async () => {
       try {
+        // Load token metadata and user balance for current account
         const raw = await svc.getToken(tokenId);
         const m = {
           id: raw.id as bigint,
@@ -40,7 +41,7 @@ export default function TokenDetailPage({ params }: { params: Promise<{ id: stri
           const b = await svc.getTokenBalance(tokenId, account);
           setBalance(b);
         }
-        // Build parent tree
+        // Build parent tree by walking parentId until root
         const nodes: Array<{ id: bigint; name: string }> = [];
         let currentParent = m.parentId;
         while (currentParent !== BigInt(0)) {

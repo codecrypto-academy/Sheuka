@@ -54,6 +54,7 @@ export default function AdminUsersPage() {
       try {
         setLoadingPending(true);
         const svc = new Web3Service(provider);
+        // Pull pending addresses from contract and hydrate details per user
         const addrs = await svc.getPendingUsers();
         const infos: UserInfo[] = [];
         for (const a of addrs) {
@@ -81,6 +82,7 @@ export default function AdminUsersPage() {
     try {
       setActionLoading(true);
       const svc = new Web3Service(provider);
+      // Submit admin status change transaction
       const receipt = await svc.changeStatusUser(address, status);
       if (receipt?.hash) {
         show(`Tx enviada: ${receipt.hash.slice(0, 10)}…`, "success");
@@ -100,7 +102,7 @@ export default function AdminUsersPage() {
 
       if (!addressOverride) setUser(fresh);
 
-      // refresh pending list
+      // Refresh pending list after action to reflect updated queue
       try {
         const addrs = await new Web3Service(provider).getPendingUsers();
         const infos: UserInfo[] = [];

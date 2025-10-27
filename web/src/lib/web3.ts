@@ -14,6 +14,8 @@ export class Web3Service {
     this.provider = provider;
   }
 
+  // Read-only contract instance using current provider.
+  // Note: functions that mutate state require a signer; see methods below using getSigner().
   private getContract() {
     if (!this.provider) throw new Error("No provider");
     if (!CONTRACT_CONFIG.address || CONTRACT_CONFIG.address === "0x0000000000000000000000000000000000000000")
@@ -22,6 +24,7 @@ export class Web3Service {
   }
 
   async getUserInfo(address: string): Promise<UserInfo> {
+    // Returns the on-chain struct cast to a friendlier shape
     console.log("Web3Service.getUserInfo called for:", address);
     const c = this.getContract();
     console.log("Contract instance created, calling getUserInfo...");
@@ -41,6 +44,7 @@ export class Web3Service {
   }
 
   async getPendingUsers(): Promise<string[]> {
+    // Admin-only call; requires signer to pass msg.sender checks where relevant
     if (!this.provider) throw new Error("No provider");
     const signer = await this.provider.getSigner();
     const c = new ethers.Contract(CONTRACT_CONFIG.address, CONTRACT_CONFIG.abi, signer);
@@ -49,6 +53,7 @@ export class Web3Service {
   }
 
   async requestUserRole(role: string): Promise<void> {
+    // Writes to chain; must be sent from the connected account
     if (!this.provider) throw new Error("No provider");
     const signer = await this.provider.getSigner();
     const c = new ethers.Contract(CONTRACT_CONFIG.address, CONTRACT_CONFIG.abi, signer);
@@ -57,6 +62,7 @@ export class Web3Service {
   }
 
   async changeStatusUser(userAddress: string, status: number) {
+    // Admin action to change user status
     if (!this.provider) throw new Error("No provider");
     const signer = await this.provider.getSigner();
     const c = new ethers.Contract(CONTRACT_CONFIG.address, CONTRACT_CONFIG.abi, signer);
@@ -66,6 +72,7 @@ export class Web3Service {
   }
 
   async createToken(name: string, totalSupply: number, features: string, parentId: number): Promise<void> {
+    // totalSupply and parentId are passed as BigInt to match uint256
     if (!this.provider) throw new Error("No provider");
     const signer = await this.provider.getSigner();
     const c = new ethers.Contract(CONTRACT_CONFIG.address, CONTRACT_CONFIG.abi, signer);
@@ -74,6 +81,7 @@ export class Web3Service {
   }
 
   async transfer(to: string, tokenId: number, amount: number): Promise<void> {
+    // Creates a pending transfer and temporarily deducts sender balance until finalized
     if (!this.provider) throw new Error("No provider");
     const signer = await this.provider.getSigner();
     const c = new ethers.Contract(CONTRACT_CONFIG.address, CONTRACT_CONFIG.abi, signer);
@@ -82,6 +90,7 @@ export class Web3Service {
   }
 
   async acceptTransfer(transferId: number): Promise<void> {
+    // Recipient-only action to finalize and credit balance
     if (!this.provider) throw new Error("No provider");
     const signer = await this.provider.getSigner();
     const c = new ethers.Contract(CONTRACT_CONFIG.address, CONTRACT_CONFIG.abi, signer);
@@ -90,6 +99,7 @@ export class Web3Service {
   }
 
   async rejectTransfer(transferId: number): Promise<void> {
+    // Recipient or admin can reject; restores sender balance
     if (!this.provider) throw new Error("No provider");
     const signer = await this.provider.getSigner();
     const c = new ethers.Contract(CONTRACT_CONFIG.address, CONTRACT_CONFIG.abi, signer);
@@ -98,6 +108,7 @@ export class Web3Service {
   }
 
   async cancelTransfer(transferId: number): Promise<void> {
+    // Sender can cancel their own pending transfer
     if (!this.provider) throw new Error("No provider");
     const signer = await this.provider.getSigner();
     const c = new ethers.Contract(CONTRACT_CONFIG.address, CONTRACT_CONFIG.abi, signer);
@@ -135,6 +146,7 @@ export class Web3Service {
 
   // Events helpers
   async getRecentRoleRequests(lastNBlocks: number = 5000) {
+    // Scans logs client-side using the provider; no contract call needed
     if (!this.provider) throw new Error("No provider");
     const toBlock = await this.provider.getBlockNumber();
     const fromBlock = Math.max(0, toBlock - lastNBlocks);
@@ -168,6 +180,7 @@ export class Web3Service {
   }
 
   async getLastUserStatusChange(user: string, lastNBlocks: number = 5000) {
+    // Reads the last status change event for a specific user via indexed topics
     if (!this.provider) throw new Error("No provider");
     const toBlock = await this.provider.getBlockNumber();
     const fromBlock = Math.max(0, toBlock - lastNBlocks);

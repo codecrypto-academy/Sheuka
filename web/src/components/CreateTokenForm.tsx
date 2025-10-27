@@ -45,7 +45,7 @@ export function CreateTokenForm({ onSuccess }: CreateTokenFormProps) {
   useEffect(() => {
     const loadParentTokens = async () => {
       if (!provider || !account) return;
-      if (isProducer) return; // producers don't need parent tokens
+      if (isProducer) return; // Producers create roots; no parent selection needed
       try {
         const svc = new Web3Service(provider);
         const ids = await svc.getUserTokens(account);
@@ -54,7 +54,7 @@ export function CreateTokenForm({ onSuccess }: CreateTokenFormProps) {
           try {
             const tokenInfo = await svc.getToken(Number(tid));
             const creator = (tokenInfo as any).creator as string;
-            if (creator && creator.toLowerCase() === account.toLowerCase()) continue; // exclude tokens created by user
+            if (creator && creator.toLowerCase() === account.toLowerCase()) continue; // Exclude own-created tokens as parents
             const name = (tokenInfo as any).name || `Token #${tid.toString()}`;
             options.push({ id: tid.toString(), name: `${name} (#${tid.toString()})` });
           } catch {
@@ -70,7 +70,7 @@ export function CreateTokenForm({ onSuccess }: CreateTokenFormProps) {
   }, [provider, account, isProducer]);
 
   const create = async () => {
-    // Validaciones
+    // Client-side validations before sending the transaction
     if (!name.trim()) {
       show("El nombre es obligatorio", "error");
       return;
@@ -88,7 +88,7 @@ export function CreateTokenForm({ onSuccess }: CreateTokenFormProps) {
       return;
     }
 
-    // Validar que features sea JSON válido si no está vacío
+    // Validate that features is valid JSON; default to empty object
     let featuresJson = features.trim();
     if (!featuresJson) {
       featuresJson = "{}";

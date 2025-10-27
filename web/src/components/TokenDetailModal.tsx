@@ -36,7 +36,7 @@ export function TokenDetailModal({ isOpen, onClose, tokenId }: TokenDetailModalP
     const run = async () => {
       setLoading(true);
       try {
-        // Get user role
+        // Load user role to conditionally show lineage for non-producers
         if (account) {
           try {
             const info: UserInfo = await svc.getUserInfo(account);
@@ -46,7 +46,7 @@ export function TokenDetailModal({ isOpen, onClose, tokenId }: TokenDetailModalP
           }
         }
 
-        // Get token data
+        // Fetch token metadata (public getter excludes balances mapping)
         const raw = await svc.getToken(tokenId);
         const m = {
           id: raw.id as bigint,
@@ -64,7 +64,7 @@ export function TokenDetailModal({ isOpen, onClose, tokenId }: TokenDetailModalP
           setBalance(b);
         }
 
-        // Build parent tree
+        // Build parent lineage by following parentId until root
         const nodes: Array<{ id: bigint; name: string }> = [];
         let currentParent = m.parentId;
         while (currentParent !== BigInt(0)) {

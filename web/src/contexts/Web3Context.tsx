@@ -32,6 +32,7 @@ export function Web3Provider({ children }: { children: React.ReactNode }) {
   const prevAccount = useRef<string | null>(null);
 
   const disconnect = useCallback(() => {
+    // Clear connection state and local persistence
     setProvider(null);
     setAccount(null);
     setChainId(null);
@@ -45,6 +46,7 @@ export function Web3Provider({ children }: { children: React.ReactNode }) {
     if (typeof window === "undefined") throw new Error("No window");
     const eth = window.ethereum;
     if (!eth) throw new Error("MetaMask not detected");
+    // Use EIP-1193 provider via ethers v6 BrowserProvider
     const browserProvider = new ethers.BrowserProvider(eth as unknown as ethers.Eip1193Provider);
     const accs = (await browserProvider.send("eth_requestAccounts", [])) as string[];
     const network = await browserProvider.getNetwork();
@@ -69,6 +71,7 @@ export function Web3Provider({ children }: { children: React.ReactNode }) {
     }
     const eth = window.ethereum;
     if (eth && eth.on) {
+      // React to account changes and chain switches from the wallet
       const onAccountsChanged = (...args: unknown[]) => {
         const list = (args && (args[0] as string[])) || [];
         const next = list && list.length ? ethers.getAddress(list[0]) : null;

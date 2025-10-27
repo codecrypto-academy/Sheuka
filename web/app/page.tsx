@@ -52,6 +52,7 @@ export default function Home() {
       console.log("getUserInfo response:", info);
       setUserInfo(info);
       // Fallback: if not registered (id==0) try to infer Pending from latest events
+      // This allows reflecting an in-flight request before storage is updated, based on emitted logs
       if (!info || info.id === BigInt(0) || !info.userAddress || info.userAddress === "0x0000000000000000000000000000000000000000") {
         console.log("User not found in contract, checking events...");
         try {

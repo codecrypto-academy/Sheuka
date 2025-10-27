@@ -56,7 +56,7 @@ export function TransferTokenModal({
           const tokenInfo = await svc.getToken(Number(tid));
           const balance = await svc.getTokenBalance(Number(tid), account);
           
-          // Solo agregar tokens con balance > 0 y creados por el usuario
+          // Only allow transfers of tokens with positive balance that were created by the user
           if (balance > BigInt(0) && (tokenInfo.creator as string)?.toLowerCase() === account.toLowerCase()) {
             tokenData.push({
               id: tid,
@@ -94,7 +94,7 @@ export function TransferTokenModal({
   };
 
   const handleSubmit = async () => {
-    // Validaciones
+    // Client-side validations to avoid obvious reverts
     if (!selectedTokenId) {
       show("Selecciona un token", "error");
       return;
@@ -111,7 +111,7 @@ export function TransferTokenModal({
       return;
     }
 
-    // Verificar balance suficiente
+    // Check local balance before sending transaction
     const selectedToken = tokens.find(t => t.id.toString() === selectedTokenId);
     if (selectedToken && BigInt(amountNum) > selectedToken.balance) {
       show("Balance insuficiente", "error");

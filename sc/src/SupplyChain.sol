@@ -2,6 +2,7 @@
 pragma solidity ^0.8.24;
 
 contract SupplyChain {
+    // User lifecycle for registration and authorization within the app
     enum UserStatus {
         Pending,
         Approved,
@@ -9,6 +10,7 @@ contract SupplyChain {
         Canceled
     }
 
+    // Transfer lifecycle for token movements requiring recipient action
     enum TransferStatus {
         Pending,
         Accepted,
@@ -21,9 +23,10 @@ contract SupplyChain {
         address creator;
         string name;
         uint256 totalSupply;
-        string features; // JSON string
+        string features; // JSON string with token metadata
         uint256 parentId;
         uint256 dateCreated;
+        // Per-address balances for this token id
         mapping(address => uint256) balance;
     }
 
@@ -52,6 +55,7 @@ contract SupplyChain {
     mapping(uint256 => Token) public tokens;
     mapping(uint256 => Transfer) public transfers;
     mapping(uint256 => User) public users;
+    // Reverse index to find user by EOA address (0 means not registered)
     mapping(address => uint256) public addressToUserId;
 
     event TokenCreated(uint256 indexed tokenId, address indexed creator, string name, uint256 totalSupply);
@@ -68,7 +72,7 @@ contract SupplyChain {
         admin = msg.sender;
     }
 
-    // H2 scaffolding
+    // Register or re-request a user role. Re-requests reset status to Pending.
     function requestUserRole(string memory role) public {
         uint256 existingId = addressToUserId[msg.sender];
         if (existingId == 0) {
@@ -85,6 +89,7 @@ contract SupplyChain {
         emit UserStatusChanged(msg.sender, UserStatus.Pending);
     }
 
+    // Admin-only: update user status (approve/reject/cancel)
     function changeStatusUser(address userAddress, UserStatus newStatus) public {
         require(msg.sender == admin, "Only admin");
         uint256 uid = addressToUserId[userAddress];
@@ -93,6 +98,7 @@ contract SupplyChain {
         emit UserStatusChanged(userAddress, newStatus);
     }
 
+    // Returns user info; non-registered addresses return a zeroed struct with Rejected status
     function getUserInfo(address userAddress) public view returns (User memory) {
         uint256 uid = addressToUserId[userAddress];
         if (uid == 0) {
@@ -101,10 +107,12 @@ contract SupplyChain {
         return users[uid];
     }
 
+    // Stateless helper for UI gating
     function isAdmin(address userAddress) public view returns (bool) {
         return userAddress == admin;
     }
 
+    // Admin-only: enumerate addresses with Pending status
     function getPendingUsers() public view returns (address[] memory) {
         require(msg.sender == admin, "Only admin");
         uint256 total = nextUserId - 1;
@@ -124,6 +132,7 @@ contract SupplyChain {
         return addrs;
     }
 
+    // Create a new token. Only Approved users can create. Initial balance is minted to creator.
     function createToken(string memory name, uint256 totalSupply, string memory features, uint256 parentId) public {
         uint256 uid = addressToUserId[msg.sender];
         require(uid != 0 && users[uid].status == UserStatus.Approved, "Not approved");
@@ -141,6 +150,7 @@ contract SupplyChain {
         emit TokenCreated(newId, msg.sender, name, totalSupply);
     }
 
+    // Initiate a transfer request. Deducts sender balance temporarily until accepted/rejected.
     function transfer(address to, uint256 tokenId, uint256 amount) public {
         require(to != address(0), "Invalid to");
         require(to != msg.sender, "Same address");
@@ -178,6 +188,7 @@ contract SupplyChain {
         emit TransferRequested(newTransferId, msg.sender, to, tokenId, amount);
     }
 
+    // Recipient accepts transfer: credits balance and finalizes
     function acceptTransfer(uint256 transferId) public {
         require(transferId > 0 && transferId < nextTransferId, "Transfer not found");
         Transfer storage tr = transfers[transferId];
@@ -195,6 +206,7 @@ contract SupplyChain {
         emit TransferAccepted(transferId);
     }
 
+    // Recipient or admin rejects transfer: restores sender balance and finalizes
     function rejectTransfer(uint256 transferId) public {
         require(transferId > 0 && transferId < nextTransferId, "Transfer not found");
         Transfer storage tr = transfers[transferId];
@@ -208,6 +220,7 @@ contract SupplyChain {
         emit TransferRejected(transferId);
     }
 
+    // Sender cancels their pending transfer: restores balance
     function cancelTransfer(uint256 transferId) public {
         require(transferId > 0 && transferId < nextTransferId, "Transfer not found");
         Transfer storage tr = transfers[transferId];
@@ -221,6 +234,7 @@ contract SupplyChain {
         emit TransferCanceled(transferId);
     }
 
+    // Read-only helpers used by the UI
     function getTokenBalance(uint256 tokenId, address user) public view returns (uint256) {
         require(tokenId > 0 && tokenId < nextTokenId, "Token not found");
         return tokens[tokenId].balance[user];
@@ -272,6 +286,7 @@ contract SupplyChain {
         return transfers[transferId];
     }
 
+    // Allowed role flow: Producer -> Factory -> Retailer -> Consumer
     function _isNextRole(string memory fromRole, string memory toRole) internal pure returns (bool) {
         bytes32 f = keccak256(abi.encodePacked(fromRole));
         bytes32 t = keccak256(abi.encodePacked(toRole));
@@ -281,6 +296,7 @@ contract SupplyChain {
         return false;
     }
 
+    // String equality helper via keccak256
     function _roleEq(string memory a, string memory b) internal pure returns (bool) {
         return keccak256(abi.encodePacked(a)) == keccak256(abi.encodePacked(b));
     }
