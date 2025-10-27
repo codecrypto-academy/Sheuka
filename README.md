@@ -98,3 +98,12 @@ Reglas clave:
   - `cd web && npm install && npm run dev`
   - Configura `web/src/contracts/config.ts` con `address` desplegada y `adminAddress` de Anvil.
 
+## IA
+
+- Conversaciones utilizadas durante el desarrollo:
+  - [doc/cursor_agent_chat_01.md](doc/cursor_agent_chat_01.md)
+  - [doc/cursor_agent_chat_02.md](doc/cursor_agent_chat_02.md)
+  - [doc/cursor_agent_chat_03.md](doc/cursor_agent_chat_03.md)
+  - [doc/cursor_agent_chat_04.md](doc/cursor_agent_chat_04.md)
+  - [doc/cursor_agent_chat_05.md](doc/cursor_agent_chat_05.md)
+
