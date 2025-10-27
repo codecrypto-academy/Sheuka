@@ -33,19 +33,19 @@ Monorepo con contratos inteligentes (Foundry) y frontend (Next.js) para trazabil
 ## Arquitectura (alto nivel)
 
 ```mermaid
-graph LR
-  subgraph Web[Web]
-    A[Next.js App (web)] --> B[Web3 Client (ethers)]
+flowchart LR
+  subgraph Web
+    A[Next.js App] --> B[Web3 Client]
   end
-  B -->|JSON-RPC (8545)| C[RPC Provider]
-  C --> D[Ethereum (Anvil/Chain 31337)]
+  B -->|JSON-RPC 8545| C[RPC Provider]
+  C --> D[Ethereum Local]
 
-  subgraph On-Chain
+  subgraph OnChain
     D --> E[SupplyChain.sol]
   end
 
   subgraph DevOps
-    F[GitHub Actions] --> G[Foundry (forge fmt/build/test)]
+    F[GitHub Actions] --> G[Foundry]
   end
 ```
 
@@ -61,18 +61,12 @@ flowchart LR
   end
 
   P -->|createToken| T1[(Token #1)]
-  P -->|transfer 100| TR1{Transfer #1\nstatus: Pending}
+  P -->|transfer 100| TR1{Transfer #1<br/>Pending}
   TR1 -->|acceptTransfer| Fct
-  Fct -->|transfer 50| TR2{Transfer #2\nstatus: Pending}
+  Fct -->|transfer 50| TR2{Transfer #2<br/>Pending}
   TR2 -->|acceptTransfer| Rtl
-  Rtl -->|transfer 50| TR3{Transfer #3\nstatus: Pending}
+  Rtl -->|transfer 50| TR3{Transfer #3<br/>Pending}
   TR3 -->|acceptTransfer| Cns
-
-  note1{{Validaciones}}
-  note1 --- P
-  note1:::note
-
-classDef note fill:#eef,stroke:#88f,color:#222
 ```
 
 Reglas clave:
