@@ -35,12 +35,14 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-foundry-
 
-      - name: Install forge-std (if missing)
+      - name: Configure git to use HTTPS
+        run: |
+          git config --global url."https://github.com/".insteadOf git@github.com:
+
+      - name: Install Foundry dependencies
         working-directory: sc
         run: |
-          if [ ! -d "lib/forge-std" ]; then
-            forge install foundry-rs/forge-std --no-commit
-          fi
+          forge install foundry-rs/forge-std --no-commit
 
       - name: Build contracts
         working-directory: sc
