@@ -39,10 +39,14 @@ jobs:
         run: |
           git config --global url."https://github.com/".insteadOf git@github.com:
 
-      - name: Install Foundry dependencies
+      - name: Ensure forge-std dependency
         working-directory: sc
         run: |
-          forge install foundry-rs/forge-std
+          if [ ! -f "lib/forge-std/src/Script.sol" ]; then
+            forge install foundry-rs/forge-std
+          else
+            echo "forge-std already present"
+          fi
 
       - name: Build contracts
         working-directory: sc
