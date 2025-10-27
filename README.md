@@ -101,6 +101,7 @@ Reglas clave:
 ## IA
 
 - Conversaciones utilizadas durante el desarrollo:
+  - [https://chatgpt.com/g/g-p-68f9037095c081919edbf776b80c0fb4-masterblockchain-pfm-1/shared/c/68f903ec-0780-8328-ba40-33c05e23429f?owner_user_id=user-h9x2Roc8cSYLp8kc8oyV5JaE](chat inicial con ChatGPT)
   - [doc/cursor_agent_chat_01.md](doc/cursor_agent_chat_01.md)
   - [doc/cursor_agent_chat_02.md](doc/cursor_agent_chat_02.md)
   - [doc/cursor_agent_chat_03.md](doc/cursor_agent_chat_03.md)
